@@ -690,4 +690,158 @@
 
     showYearDetail(END_YEAR);
   })();
+
+  /* ---------- Particle portrait (About): forms on scroll-in, turns toward and scatters from the pointer ---------- */
+  (() => {
+    const img = $('.avatar-img');
+    const canvas = $('.avatar-canvas');
+    if (!img || !canvas) return;
+
+    const S = matchMedia('(pointer: coarse)').matches ? 112 : 150; // sampling grid: ~7k particles on touch phones, ~12k with a mouse
+    const F = 4;       // camera distance for the perspective divide
+    const FLY = 1.3;   // seconds each particle takes to fly home
+
+    const build = () => {
+      const off = document.createElement('canvas');
+      off.width = off.height = S;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0, S, S);
+      const px = octx.getImageData(0, 0, S, S).data; // throws under file:// (tainted canvas)
+      const pts = [];
+      for (let j = 0; j < S; j++) {
+        for (let i = 0; i < S; i++) {
+          const k = (j * S + i) * 4;
+          if (px[k + 3] < 150) continue;
+          const r = px[k], g = px[k + 1], b = px[k + 2];
+          const x = ((i + 0.5) / S) * 2 - 1;
+          const y = ((j + 0.5) / S) * 2 - 1;
+          // shortcut: depth is a head ellipsoid + nose bump + shoulder cylinder tuned to this photo; retune if the image changes
+          const hx = (x - 0.04) / 0.43, hy = (y + 0.22) / 0.64;
+          const nx = (x - 0.035) / 0.08, ny = (y + 0.12) / 0.14;
+          const head = 0.42 * Math.sqrt(Math.max(0, 1 - hx * hx - hy * hy)) + 0.1 * Math.exp(-(nx * nx + ny * ny));
+          const body = 0.22 * Math.sqrt(Math.max(0, 1 - (x / 0.72) ** 2));
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          const z = Math.max(head, body) + (lum - 0.5) * 0.08 + (Math.random() - 0.5) * 0.03;
+          const a = Math.random() * Math.PI * 2, rad = 0.3 + Math.random() * 1.3;
+          pts.push({
+            x, y, z, r, g, b, ox: 0, oy: 0,
+            sx: Math.cos(a) * rad, sy: Math.sin(a) * rad, sz: -2.5 + Math.random() * 3.3, // start in a loose cloud
+            d: Math.random() * 0.6 + (y + 1) * 0.12, // stagger, roughly top to bottom
+            ph: Math.random() * 6.28,
+          });
+        }
+      }
+      return pts.sort((p, q) => p.z - q.z); // far first, so nearer particles paint over them
+    };
+
+    img.decode().then(() => {
+      let pts;
+      try { pts = build(); } catch (e) {
+        console.warn('Particle portrait needs the page served over http(s); showing the photo instead.', e);
+        return;
+      }
+      if (pts.length < 500) return;
+      img.hidden = true;
+      canvas.hidden = false;
+
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0, dpr = 1, frame = null, buf = null;
+      let rotX = 0, rotY = 0, last = 0, startedAt = 0, visible = false;
+      let aimX = 0, aimY = 0, lastMove = -10, pIn = false, pX = 0, pY = 0;
+
+      const draw = (now) => {
+        if (!buf) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const t = now / 1000;
+        const age = reduceMotion ? Infinity : (now - startedAt) / 1000;
+
+        let ty = 0, tx = 0;
+        if (!reduceMotion) {
+          if (t - lastMove < 3) { ty = aimX * 0.55; tx = -aimY * 0.3; }
+          else { ty = Math.sin(t * 0.6) * 0.22; tx = Math.sin(t * 0.37) * 0.06; }
+        }
+        const turn = 1 - Math.exp(-dt * 4);
+        rotY += (ty - rotY) * turn;
+        rotX += (tx - rotX) * turn;
+        const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+        const half = (W / 2) * 0.96, R = W * 0.15, push = W * 0.07, spring = 1 - Math.exp(-dt * 10);
+
+        buf.fill(0);
+        for (const p of pts) {
+          let k = Math.min(Math.max((age - p.d) / FLY, 0), 1);
+          k = 1 - (1 - k) ** 3;
+          const x = p.sx + (p.x - p.sx) * k;
+          const y = p.sy + (p.y - p.sy) * k;
+          const z = p.sz + (p.z - p.sz) * k + (reduceMotion ? 0 : Math.sin(t * 1.5 + p.ph) * 0.008);
+          const x1 = x * cy + z * sy, z1 = z * cy - x * sy;
+          const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+          if (F - z2 < 0.6) continue;
+          const s = F / (F - z2);
+          let X = W / 2 + x1 * s * half, Y = H / 2 + y2 * s * half;
+
+          let fx = 0, fy = 0;
+          if (pIn) {
+            const dx = X - pX, dy = Y - pY, dd = Math.hypot(dx, dy);
+            if (dd < R && dd > 0.01) { const f = ((1 - dd / R) ** 2 * push) / dd; fx = dx * f; fy = dy * f; }
+          }
+          p.ox += (fx - p.ox) * spring;
+          p.oy += (fy - p.oy) * spring;
+          X += p.ox;
+          Y += p.oy;
+
+          const shade = Math.min(Math.max(0.85 + z2 * 0.5, 0.55), 1.15);
+          // ImageData as Uint32 is little-endian ABGR on every browser that ships today
+          const col = (255 << 24) | (Math.min(255, p.b * shade) << 16) | (Math.min(255, p.g * shade) << 8) | Math.min(255, p.r * shade);
+          const sz = Math.max(1, Math.round(1.7 * dpr * s));
+          const x0 = Math.round(X - sz / 2), y0 = Math.round(Y - sz / 2);
+          const xa = Math.max(0, x0), xb = Math.min(W, x0 + sz), yb = Math.min(H, y0 + sz);
+          for (let yy = Math.max(0, y0); yy < yb; yy++) buf.fill(col, yy * W + xa, yy * W + Math.max(xa, xb));
+        }
+        ctx.putImageData(frame, 0, 0);
+      };
+
+      const loop = (now) => {
+        if (!visible) return;
+        draw(now);
+        requestAnimationFrame(loop);
+      };
+
+      new ResizeObserver(() => {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = canvas.width = Math.round(canvas.clientWidth * dpr);
+        H = canvas.height = Math.round(canvas.clientHeight * dpr);
+        frame = W && H ? ctx.createImageData(W, H) : null;
+        buf = frame && new Uint32Array(frame.data.buffer);
+        if (reduceMotion) draw(performance.now());
+      }).observe(canvas);
+
+      if (reduceMotion) return; // static, fully formed portrait
+
+      new IntersectionObserver((entries) => {
+        const e = entries[entries.length - 1]; // entries can batch; the last one is current
+        if (e.isIntersecting && e.intersectionRatio >= 0.25 && !visible) {
+          visible = true;
+          startedAt = last = performance.now();
+          requestAnimationFrame(loop);
+        } else if (!e.isIntersecting && visible) {
+          visible = false; // fully out of view: clear, so it forms again on the way back
+          ctx.clearRect(0, 0, W, H);
+        }
+      }, { threshold: [0, 0.25] }).observe(canvas);
+
+      window.addEventListener('pointermove', (e) => {
+        const r = canvas.getBoundingClientRect();
+        aimX = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (window.innerWidth / 2)));
+        aimY = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / (window.innerHeight / 2)));
+        lastMove = performance.now() / 1000;
+        pX = (e.clientX - r.left) * dpr;
+        pY = (e.clientY - r.top) * dpr;
+        pIn = pX >= 0 && pY >= 0 && pX < W && pY < H;
+      }, { passive: true });
+      const release = (e) => { if (e.pointerType !== 'mouse') pIn = false; };
+      window.addEventListener('pointerup', release);
+      window.addEventListener('pointercancel', release);
+    }).catch(() => {});
+  })();
 })();

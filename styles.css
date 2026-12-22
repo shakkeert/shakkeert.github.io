@@ -641,27 +641,10 @@ strong { font-weight: 600; color: var(--ink); }
   background: var(--surface);
   border: 1px solid var(--rule);
 }
-.emblem-svg { width: 100%; height: auto; }
-.svg-dot { fill: var(--rule); }
-.svg-axis { stroke: var(--rule); stroke-width: 1; }
-.svg-stroke-faint { fill: none; stroke: var(--rule); stroke-width: 1; }
-.svg-stroke { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: 0.72; }
-.svg-stroke-accent { fill: color-mix(in srgb, var(--accent) 7%, transparent); stroke: var(--accent); stroke-width: 1.4; }
-.svg-fill-accent { fill: var(--accent); }
-.svg-label {
-  fill: var(--muted);
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.12em;
-}
-.svg-label-accent { fill: var(--accent); font-weight: 500; }
-.emblem-ring {
-  transform-origin: 160px 130px;
-  animation: slow-spin 42s linear infinite;
-}
-@keyframes slow-spin {
-  to { transform: rotate(360deg); }
-}
+.avatar-stage { aspect-ratio: 1; }
+.avatar-stage > * { display: block; width: 100%; height: 100%; }
+.avatar-stage > [hidden] { display: none; }
+.avatar-canvas { touch-action: pan-y; }
 .plate-cap {
   display: flex;
   justify-content: space-between;
