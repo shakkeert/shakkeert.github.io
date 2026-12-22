@@ -696,6 +696,7 @@
     const img = $('.avatar-img');
     const canvas = $('.avatar-canvas');
     if (!img || !canvas) return;
+    const showPhoto = () => { canvas.hidden = true; img.hidden = false; img.classList.add('is-fallback'); };
 
     const M = 500;   // stipple grid, and the size the photo is sampled at: ~50k dots on the light page, ~35k on the dark one
     const FLY = 1.3; // seconds each particle takes to fly home
@@ -811,17 +812,18 @@
       let photo;
       try { photo = sample(); } catch (e) {
         console.warn('Particle portrait needs the page served over http(s); showing the photo instead.', e);
+        showPhoto();
         return;
       }
       const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
-      if (!gl) return; // no WebGL: the blended photo stays
+      if (!gl) { showPhoto(); return; }
 
       const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
       const prog = gl.createProgram();
       gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS));
       gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
       gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn('Particle portrait shader failed:', gl.getProgramInfoLog(prog)); return; }
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn('Particle portrait shader failed:', gl.getProgramInfoLog(prog)); showPhoto(); return; }
       gl.useProgram(prog);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       let count = 0;
@@ -849,7 +851,7 @@
       img.hidden = true;
       canvas.hidden = false;
       // shortcut: on a lost GL context (rare, mostly mobile) fall back to the photo instead of rebuilding
-      canvas.addEventListener('webglcontextlost', () => { visible = false; canvas.hidden = true; img.hidden = false; });
+      canvas.addEventListener('webglcontextlost', () => { visible = false; showPhoto(); });
 
       const draw = (now) => {
         const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
@@ -917,6 +919,6 @@
       const release = (e) => { if (e.pointerType !== 'mouse') pIn = false; };
       window.addEventListener('pointerup', release);
       window.addEventListener('pointercancel', release);
-    }, () => {}); // photo or depth map failed to load: the photo stays
+    }).catch((e) => { console.warn('Particle portrait failed; showing the photo instead.', e); showPhoto(); });
   })();
 })();

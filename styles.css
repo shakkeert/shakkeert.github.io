@@ -649,6 +649,8 @@ strong { font-weight: 600; color: var(--ink); }
   mask-image: linear-gradient(#000 72%, transparent 86%), linear-gradient(90deg, transparent 7%, #000 22%, #000 78%, transparent 93%);
   mask-composite: intersect;
 }
+/* with JS the photo stays out of sight, so it can't flash before the particles form; script.js shows it if they can't be drawn */
+.js .avatar-img:not(.is-fallback) { visibility: hidden; }
 .plate-cap {
   display: flex;
   justify-content: space-between;
