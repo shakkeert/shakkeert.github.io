@@ -725,9 +725,12 @@
     const build = () => {
       const off = document.createElement('canvas');
       off.width = off.height = M;
-      const octx = off.getContext('2d');
+      const octx = off.getContext('2d', { willReadFrequently: true });
+      octx.drawImage(depth, 0, 0, M, M);
+      const dep = octx.getImageData(0, 0, M, M).data; // throws under file:// (tainted canvas)
+      octx.clearRect(0, 0, M, M);
       octx.drawImage(img, 0, 0, M, M);
-      const px = octx.getImageData(0, 0, M, M).data; // throws under file:// (tainted canvas)
+      const px = octx.getImageData(0, 0, M, M).data;
       const alpha = new Float32Array(M * M);
       for (let i = 0; i < alpha.length; i++) alpha[i] = px[i * 4 + 3] / 255;
       const soft = blur(blur(alpha, M, 9), M, 9);
@@ -743,13 +746,7 @@
           const fade = smooth(0.3, 0.85, soft[k]) * (1 - smooth(0.62, 1.05, e)) * (1 - smooth(0.35, 0.98, y));
           if (Math.random() > fade) continue; // particles thin out where it fades
           const r = px[k * 4], g = px[k * 4 + 1], b = px[k * 4 + 2];
-          // shortcut: depth is a head ellipsoid + nose bump + shoulder cylinder tuned to this photo; retune if the image changes
-          const hx = (x - 0.04) / 0.43, hy = (y + 0.22) / 0.64;
-          const nx = (x - 0.035) / 0.08, ny = (y + 0.12) / 0.14;
-          const head = 0.42 * Math.sqrt(Math.max(0, 1 - hx * hx - hy * hy)) + 0.1 * Math.exp(-(nx * nx + ny * ny));
-          const body = 0.22 * Math.sqrt(Math.max(0, 1 - (x / 0.72) ** 2));
-          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-          const z = Math.max(head, body) + (lum - 0.5) * 0.08 + (Math.random() - 0.5) * 0.03;
+          const z = (dep[k * 4] / 255) * 0.55 + (Math.random() - 0.5) * 0.01; // real face shape from the depth map
           const a = Math.random() * Math.PI * 2, rad = 0.3 + Math.random() * 1.3;
           out.push(
             x, y, z,
@@ -772,10 +769,10 @@
         float k = clamp((uAge - aMeta.x) / ${FLY.toFixed(2)}, 0.0, 1.0);
         k = 1.0 - pow(1.0 - k, 3.0);
         vec3 p = mix(aFrom, aHome, k);
-        p.z += sin(uTime * 1.5 + aMeta.y) * 0.006;
+        p.z += sin(uTime * 1.5 + aMeta.y) * 0.006 - 0.25; // pivot mid-head, like a neck, not at the back plane
         float cy = cos(uRot.y), sy = sin(uRot.y), cx = cos(uRot.x), sx = sin(uRot.x);
         vec3 q = vec3(p.x * cy + p.z * sy, p.y, p.z * cy - p.x * sy);
-        q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx);
+        q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx + 0.25);
         float s = 4.0 / max(4.0 - q.z, 0.6); // perspective, camera at z = 4
         vec2 xy = q.xy * s * 0.96;
         vec2 d = xy - uHolePos;
@@ -790,7 +787,10 @@
       varying vec4 vColor;
       void main() { gl_FragColor = vec4(vColor.rgb * vColor.a, vColor.a); }`;
 
-    img.decode().then(() => {
+    // depth map: Depth Anything V2 Small run offline on the photo (255 = nearest); regenerate it if the photo changes
+    const depth = new Image();
+    depth.src = 'assets/face/shakkeer-depth.png';
+    Promise.all([img.decode(), depth.decode()]).then(() => {
       let data;
       try { data = build(); } catch (e) {
         console.warn('Particle portrait needs the page served over http(s); showing the photo instead.', e);
@@ -898,6 +898,6 @@
       const release = (e) => { if (e.pointerType !== 'mouse') pIn = false; };
       window.addEventListener('pointerup', release);
       window.addEventListener('pointercancel', release);
-    }, () => {}); // photo failed to load: nothing to animate
+    }, () => {}); // photo or depth map failed to load: the photo stays
   })();
 })();
