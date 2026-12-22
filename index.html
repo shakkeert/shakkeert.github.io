@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Shakkeer Thottathil — Software Consultant · Development &amp; Digital Marketing</title>
+  <title>Shakkeer Thottathil — Software Consultant · Architecture, Product &amp; Growth</title>
   <meta name="description" content="Shakkeer Thottathil is a software consultant who architects, builds and scales digital products — and engineers the marketing that makes them grow. Fractional CTO, product builds, technical audits and growth engineering." />
   <meta name="author" content="Shakkeer Thottathil" />
-  <meta name="theme-color" content="#161513" />
+  <meta name="theme-color" content="#f6f5f0" />
   <link rel="canonical" href="https://shakkeert.github.io/" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Shakkeer Thottathil — Software Consultant" />
-  <meta property="og:description" content="Software consultant for startups and small businesses. Architecture, product builds and growth engineering from one person." />
+  <meta property="og:description" content="Software consultant for startups and small businesses. Architecture, product builds and growth engineering from one senior partner." />
   <meta property="og:url" content="https://shakkeert.github.io/" />
   <meta property="og:image" content="https://avatars.githubusercontent.com/u/10362213?v=4" />
   <meta name="twitter:card" content="summary" />
@@ -20,7 +20,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 
   <script type="application/ld+json">
@@ -41,544 +41,865 @@
   </script>
   <script>
     document.documentElement.classList.add('js');
-    try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'dark' || t === 'light') {
+        document.documentElement.setAttribute('data-theme', t);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', t === 'dark' ? '#111110' : '#f6f5f0');
+      }
+    } catch (e) {}
   </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="read-progress" aria-hidden="true"><span></span></div>
 
-  <!-- ============ NAV ============ -->
+  <!-- ============ MASTHEAD / NAV ============ -->
   <header class="nav" id="top">
-    <a href="#top" class="brand" aria-label="Shakkeer Thottathil — home">Shakkeer<span class="brand-last"> Thottathil</span></a>
-    <nav class="nav-links" aria-label="Primary">
-      <a href="#services">Consulting</a>
-      <a href="#systems">Systems</a>
-      <a href="#work">Work</a>
-      <a href="#process">Process</a>
-      <a href="#experience">Journey</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-    <div class="nav-actions">
-      <button class="icon-btn theme-toggle" aria-label="Toggle colour theme" title="Toggle theme">
-        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      </button>
-      <a href="#contact" class="btn btn-small">Book a call</a>
-      <button class="icon-btn menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
-        <span></span><span></span>
-      </button>
+    <div class="nav-inner">
+      <a href="#top" class="brand" aria-label="Shakkeer Thottathil — home">
+        <span class="brand-mark" aria-hidden="true">ST<i></i></span>
+        <span class="brand-name">Shakkeer<span class="brand-last"> Thottathil</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#about">Profile</a>
+        <a href="#services">Services</a>
+        <a href="#work">Work</a>
+        <a href="#systems">Approach</a>
+        <a href="#experience">Journey</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="nav-time" aria-label="Local time in Kozhikode">
+          <i class="status-dot" aria-hidden="true"></i>
+          <b class="clock">--:--</b> IST
+        </span>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <a href="#contact" class="btn btn-sm btn-primary nav-cta">Start a project</a>
+        <button class="icon-btn menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+          <span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
   <div class="mobile-menu" id="mobile-menu" hidden>
-    <a href="#services">Consulting</a>
-    <a href="#systems">Systems</a>
-    <a href="#work">Work</a>
-    <a href="#process">Process</a>
-    <a href="#experience">Journey</a>
-    <a href="#contact">Contact</a>
+    <div class="mobile-menu-inner">
+      <p class="mobile-menu-label">Index</p>
+      <a href="#about"><span>01</span>Profile</a>
+      <a href="#services"><span>02</span>Services</a>
+      <a href="#work"><span>03</span>Work</a>
+      <a href="#systems"><span>04</span>Approach</a>
+      <a href="#experience"><span>05</span>Journey</a>
+      <a href="#faq"><span>06</span>FAQ</a>
+      <a href="#contact"><span>07</span>Contact</a>
+      <div class="mobile-menu-foot">
+        <span>Kozhikode, Kerala · Remote worldwide</span>
+        <a href="mailto:shakkeert@live.in">shakkeert@live.in</a>
+      </div>
+    </div>
   </div>
 
   <main id="main">
     <!-- ============ HERO ============ -->
     <section class="hero">
       <div class="container">
-        <h1 class="hero-title hero-in">I plan, build and grow software for startups and small businesses</h1>
-        <p class="hero-lede hero-in">
-          I’m Shakkeer Thottathil, a software consultant in Kozhikode with twelve years of building for the web.
-          One person across architecture, code and the marketing that brings in customers.
-        </p>
-        <div class="hero-cta hero-in">
-          <a href="#contact" class="btn">Book a free discovery call</a>
-          <a href="#work" class="btn btn-ghost">View case studies</a>
+        <div class="hero-meta hero-in">
+          <span>Independent Software Consultant</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>Co-founder &amp; CTO, Dockcode</span>
+          <span class="hero-meta-right"><i class="status-dot" aria-hidden="true"></i>Available for Q1 2027</span>
         </div>
+
+        <h1 class="hero-title hero-in">
+          I architect, build &amp; <em>scale</em> software for startups and growing businesses.
+        </h1>
+
+        <div class="hero-split hero-in">
+          <p class="hero-lede">
+            Twelve years building for the web from Kozhikode, Kerala — working remotely worldwide.
+            One senior partner across technical architecture, product engineering, and the growth systems that bring in customers.
+          </p>
+          <div class="hero-cta">
+            <a href="#contact" class="btn btn-primary">Book a discovery call <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="#work" class="btn btn-outline">Selected work <span class="btn-count">04</span></a>
+          </div>
+        </div>
+
+        <dl class="ledger-strip hero-in" aria-label="Career snapshot">
+          <div class="ledger-cell">
+            <dt>12<span class="unit">+</span></dt>
+            <dd>Years building software</dd>
+          </div>
+          <div class="ledger-cell">
+            <dt>2014</dt>
+            <dd>First commit at CUSAT</dd>
+          </div>
+          <div class="ledger-cell">
+            <dt>07</dt>
+            <dd>Companies across IN &amp; QA</dd>
+          </div>
+          <div class="ledger-cell">
+            <dt>02</dt>
+            <dd>Disciplines: Code &amp; Growth</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
-    <!-- ============ ABOUT ============ -->
-    <section class="section about" id="about">
-      <div class="container about-grid">
-        <div class="about-card">
-          <div class="avatar-stage">
-            <p class="avatar-bubble" aria-live="polite"></p>
-            <svg class="avatar" viewBox="30 18 340 422" role="img" aria-label="Animated illustration of Shakkeer Thottathil">
+    <!-- ============ 01 / PROFILE ============ -->
+    <section class="section" id="about">
+      <div class="container split-12">
+        <div class="split-side reveal">
+          <p class="eyebrow"><span class="eyebrow-num">01</span>Profile</p>
+
+          <figure class="plate-emblem" aria-label="Geometric diagram showing the intersection of Architecture, Product, and Growth">
+            <svg class="emblem-svg" viewBox="0 0 320 260" role="img" aria-hidden="true">
               <defs>
-                <radialGradient id="av-skin" cx="45%" cy="38%" r="70%">
-                  <stop offset="0" stop-color="#b47a52" />
-                  <stop offset="1" stop-color="#8a5636" />
-                </radialGradient>
-                <linearGradient id="av-suit" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#3a3f48" />
-                  <stop offset="1" stop-color="#1f2228" />
-                </linearGradient>
-                <linearGradient id="av-hair" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#2a201b" />
-                  <stop offset="1" stop-color="#0d0a09" />
-                </linearGradient>
+                <pattern id="grid-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <circle cx="1" cy="1" r="0.8" class="svg-dot" />
+                </pattern>
               </defs>
-
-              <ellipse class="av-shadow" cx="200" cy="436" rx="150" ry="10" />
-
-              <g class="av-body">
-                <path d="M164,262 L236,262 L240,340 Q200,358 160,340 Z" fill="#83502f" /><path d="M168,290 Q200,312 232,290 L232,300 Q200,322 168,300 Z" fill="#000" opacity="0.18" />
-                <path d="M30,440 C38,372 92,346 156,334 L244,334 C308,346 362,372 370,440 Z" fill="url(#av-suit)" />
-                <path d="M164,334 L200,404 L236,334 Z" fill="#f4f2ee" />
-                <path d="M164,334 L182,374 L198,348 Z" fill="#ffffff" />
-                <path d="M236,334 L218,374 L202,348 Z" fill="#e9e6e0" />
-                <path d="M193,350 L207,350 L204,364 L196,364 Z" fill="#141416" />
-                <path d="M196,364 L204,364 L212,426 L200,440 L188,426 Z" fill="#17171a" />
-                <path d="M156,334 L196,418 L176,440 L140,346 Z" fill="#2a2e35" />
-                <path d="M244,334 L204,418 L224,440 L260,346 Z" fill="#2a2e35" />
+              <rect width="320" height="260" fill="url(#grid-dots)" />
+              <line x1="160" y1="18" x2="160" y2="242" class="svg-axis" />
+              <line x1="20" y1="130" x2="300" y2="130" class="svg-axis" />
+              <g class="emblem-ring">
+                <circle cx="160" cy="130" r="96" class="svg-stroke-faint" stroke-dasharray="3 5" />
               </g>
-
-              <g class="av-head">
-                <ellipse cx="134" cy="206" rx="13" ry="21" fill="#8f5a3a" />
-                <ellipse cx="266" cy="206" rx="13" ry="21" fill="#8f5a3a" />
-                <path d="M138,168 C138,112 262,112 262,168 L262,214 C262,268 234,298 200,300 C166,298 138,268 138,214 Z" fill="url(#av-skin)" />
-
-                <path class="av-beard" d="M139,206 C141,258 164,300 200,304 C236,300 259,258 261,206 C256,236 248,250 238,254 C226,266 174,266 162,254 C152,250 144,236 139,206 Z" fill="#17110e" />
-                <path d="M170,247 C182,240 218,240 230,247 C220,248 210,250 200,252 C190,250 180,248 170,247 Z" fill="#17110e" />
-                <path class="av-mouth" d="M184,256 Q200,268 216,256 Q200,261 184,256 Z" fill="#6b3526" />
-
-                <path d="M200,198 C199,214 193,224 191,228 Q200,234 209,228 C207,224 201,214 200,198 Z" fill="#7e4a2f" opacity="0.55" />
-
-                <g class="av-eyes">
-                  <g class="av-eye">
-                    <ellipse cx="170" cy="193" rx="11.5" ry="6.8" fill="#f5efe8" />
-                    <g class="av-pupil"><circle cx="170" cy="193" r="6" fill="#2a1a10" /><circle cx="172" cy="191" r="1.6" fill="#fff" /></g>
-                  </g>
-                  <g class="av-eye">
-                    <ellipse cx="230" cy="193" rx="11.5" ry="6.8" fill="#f5efe8" />
-                    <g class="av-pupil"><circle cx="230" cy="193" r="6" fill="#2a1a10" /><circle cx="232" cy="191" r="1.6" fill="#fff" /></g>
-                  </g>
-                </g>
-
-                <path d="M157,191 Q170,182 183,191 M217,191 Q230,182 243,191" fill="none" stroke="#5c321f" stroke-width="2.5" stroke-linecap="round" />
-                <g class="av-brows" fill="none" stroke="#120d0b" stroke-width="6.5" stroke-linecap="round">
-                  <path d="M152,170 Q168,161 187,167" />
-                  <path d="M213,167 Q232,161 248,170" />
-                </g>
-
-                <g class="av-glasses">
-                  <rect x="146" y="176" width="48" height="34" rx="8" fill="rgba(255,255,255,0.06)" stroke="#0c0c0e" stroke-width="5.5" />
-                  <rect x="206" y="176" width="48" height="34" rx="8" fill="rgba(255,255,255,0.06)" stroke="#0c0c0e" stroke-width="5.5" />
-                  <path d="M194,188 Q200,183 206,188" fill="none" stroke="#0c0c0e" stroke-width="5" />
-                  <path d="M146,186 L134,188 M254,186 L266,188" stroke="#0c0c0e" stroke-width="5" stroke-linecap="round" />
-                </g>
-
-                <g class="av-hair">
-                  <path d="M136,166 C128,114 164,76 212,76 C262,76 292,110 268,166 C262,134 238,118 206,118 C176,118 148,130 136,166 Z" fill="url(#av-hair)" />
-                  <path d="M136,182 C124,124 152,82 206,80 C258,78 288,110 266,182 C264,160 258,146 248,138 C230,124 200,122 182,128 C160,134 146,150 142,182 Z" fill="url(#av-hair)" />
-                  <path d="M152,114 C172,80 238,72 274,110 C256,96 224,90 196,98 C178,103 164,108 152,114 Z" fill="#33281f" />
-                  <path d="M182,98 C210,86 244,90 262,106 M172,114 C198,104 228,104 250,116" fill="none" stroke="#45372d" stroke-width="3" stroke-linecap="round" opacity="0.7" />
-                </g>
-              </g>
+              <circle cx="160" cy="96" r="56" class="svg-stroke" />
+              <circle cx="128" cy="150" r="56" class="svg-stroke" />
+              <circle cx="192" cy="150" r="56" class="svg-stroke-accent" />
+              <circle cx="160" cy="132" r="5" class="svg-fill-accent" />
+              <text x="160" y="28" text-anchor="middle" class="svg-label">ARCHITECTURE</text>
+              <text x="58" y="218" text-anchor="middle" class="svg-label">PRODUCT</text>
+              <text x="262" y="218" text-anchor="middle" class="svg-label svg-label-accent">GROWTH</text>
             </svg>
-            <span class="avatar-hint" aria-hidden="true"></span>
-          </div>
+            <figcaption class="plate-cap">
+              <span>Fig. 01 — Discipline overlap</span>
+              <span class="coords">11.2588° N, 75.7804° E</span>
+            </figcaption>
+          </figure>
 
-          <div class="ac-head">
-            <div>
-              <p class="ac-name">Shakkeer Thottathil</p>
-              <p class="ac-role">Software developer and consultant</p>
-            </div>
-            <span class="ac-status"><i></i>Available</span>
-          </div>
-
-          <dl class="ac-stats">
-            <div><dt>12+</dt><dd>Years building software</dd></div>
-            <div><dt>2014</dt><dd>First commit</dd></div>
-            <div><dt>7</dt><dd>Companies</dd></div>
-            <div><dt>2</dt><dd>Countries</dd></div>
+          <dl class="meta-table">
+            <div><dt>Base</dt><dd>Kozhikode, Kerala, IN</dd></div>
+            <div><dt>Reach</dt><dd>Remote worldwide</dd></div>
+            <div><dt>Current</dt><dd>CTO, Dockcode Infotech</dd></div>
+            <div><dt>Reply</dt><dd>Within 1 business day</dd></div>
           </dl>
-
-          <p class="ac-meta"><span>Kozhikode, Kerala</span><span>Remote worldwide</span></p>
         </div>
-        <div class="about-copy">
-          <p class="section-tag">About</p>
-          <h2 class="section-title">Twelve years of building for the web</h2>
-          <p>
-            I’m Shakkeer Thottathil, a software developer and consultant from Kozhikode, Kerala. My first commit was an
-            internship project at Cochin University of Science and Technology — Library Genie, part of the Orell Honeycomb
-            campus automation system — and I’ve been building for the web ever since.
-          </p>
-          <p>
-            I started as a web developer in Calicut in 2014 and grew through PHP and full-stack roles. Then I spent five years
-            in Doha with the Albidaa Group, looking after their websites, systems and the infrastructure behind them. Back in
-            Kerala I’ve led engineering teams and co-founded Dockcode Infotech.
-          </p>
-          <p>
-            Today I help businesses turn ideas into working software — and pair it with the digital marketing that brings
-            in customers. I care about clean code, honest timelines and results you can measure.
-          </p>
-          <ul class="about-points">
-            <li><span>01</span> Business-first: every technical decision maps to revenue, retention or cost.</li>
-            <li><span>02</span> Senior engineering: clean architecture, CI/CD, testing and documentation.</li>
-            <li><span>03</span> Measurement-led: every launch ships with tracking and a clear KPI.</li>
-          </ul>
+
+        <div class="split-main reveal">
+          <h2 class="editorial-lead">
+            “Good engineering keeps a business reliable. <em>Paired with growth</em>, it turns software into a compounding asset.”
+          </h2>
+          <div class="prose">
+            <p>
+              I’m Shakkeer Thottathil, a software developer and consultant from Kozhikode. My career began at Cochin University of Science and Technology, where I built <strong>Library Genie</strong> — part of the <strong>Orell Honeycomb</strong> campus automation system — and I’ve been building for the web ever since.
+            </p>
+            <p>
+              I started professionally in Calicut in 2014 and grew through PHP and full-stack roles before spending five years in Doha with the Albidaa Group, overseeing websites, internal systems, and IT infrastructure across multiple companies. Back in Kerala, I’ve led engineering teams and co-founded Dockcode Infotech.
+            </p>
+            <p>
+              Today I work directly with founders and operators who want honest technical direction, clean execution, and digital marketing anchored in real attribution rather than vanity metrics.
+            </p>
+          </div>
+
+          <ol class="principles">
+            <li>
+              <span class="idx">01</span>
+              <div>
+                <h3>Business-first decisions</h3>
+                <p>Every architecture choice and sprint task maps directly to revenue, retention, or operational cost.</p>
+              </div>
+            </li>
+            <li>
+              <span class="idx">02</span>
+              <div>
+                <h3>Senior engineering craft</h3>
+                <p>Maintainable systems, automated CI/CD, thoughtful reviews, and documentation your team can own.</p>
+              </div>
+            </li>
+            <li>
+              <span class="idx">03</span>
+              <div>
+                <h3>Measurement from day one</h3>
+                <p>Every launch ships with clean event tracking, server-side attribution, and a clear KPI tree.</p>
+              </div>
+            </li>
+          </ol>
         </div>
       </div>
     </section>
 
-    <!-- ============ CONSULTING SERVICES ============ -->
-    <section class="section" id="services">
+    <!-- ============ 02 / SERVICES ============ -->
+    <section class="section section-ruled" id="services">
       <div class="container">
-        <div class="section-head section-head--split">
+        <div class="sec-head reveal">
           <div>
-            <p class="section-tag">Consulting</p>
-            <h2 class="section-title">Four ways to work together</h2>
+            <p class="eyebrow"><span class="eyebrow-num">02</span>Consulting</p>
+            <h2 class="sec-title">Four ways to <em>work together</em></h2>
           </div>
-          <p class="section-aside">Flexible engagements, from a two-week audit to an ongoing technical partnership</p>
+          <p class="sec-aside">Structured around how fast you need to move — from a focused two-week audit to an ongoing technical partnership.</p>
         </div>
 
-        <div class="engage-rows">
-          <article class="engage">
-            <div><p class="engage-time">1–3 weeks</p><h3>Technical audit and strategy</h3></div>
-            <p class="engage-desc">A deep review of your code, infrastructure, performance, security and marketing stack — delivered as a prioritised roadmap with costs and impact.</p>
-            <ul class="engage-items"><li>Architecture and code review</li><li>Performance and SEO audit</li><li>Tracking and analytics audit</li><li>90-day roadmap</li></ul>
+        <div class="service-ledger reveal">
+          <article class="service-row">
+            <div class="service-col-id">
+              <span class="idx">01</span>
+              <span class="service-term">1–3 weeks</span>
+            </div>
+            <div class="service-col-main">
+              <h3>Technical audit &amp; strategy</h3>
+              <p>A thorough review of your codebase, infrastructure, performance, security, and marketing stack — delivered as a prioritised 90-day roadmap with effort and impact estimates.</p>
+            </div>
+            <ul class="service-col-list">
+              <li>Architecture &amp; code review</li>
+              <li>Performance &amp; SEO audit</li>
+              <li>Tracking &amp; analytics audit</li>
+              <li>90-day execution roadmap</li>
+            </ul>
+            <div class="service-col-action">
+              <a href="#contact" class="row-link" data-prefill-service="Audit & strategy">Inquire <span aria-hidden="true">→</span></a>
+            </div>
           </article>
 
-          <article class="engage">
-            <div><p class="engage-time">Monthly</p><h3>Fractional CTO</h3></div>
-            <p class="engage-desc">Senior technical leadership without a full-time hire. I own the technical direction, guide your team or vendors, and keep delivery honest.</p>
-            <ul class="engage-items"><li>Tech roadmap and hiring</li><li>Vendor and team oversight</li><li>Architecture decisions</li><li>Board-ready reporting</li></ul>
+          <article class="service-row">
+            <div class="service-col-id">
+              <span class="idx">02</span>
+              <span class="service-term">Monthly</span>
+            </div>
+            <div class="service-col-main">
+              <h3>Fractional CTO</h3>
+              <p>Senior technical leadership without a full-time executive hire. I own technical direction, mentor engineers or oversee vendors, and keep delivery honest against business goals.</p>
+            </div>
+            <ul class="service-col-list">
+              <li>Tech roadmap &amp; hiring</li>
+              <li>Vendor &amp; team oversight</li>
+              <li>Architecture governance</li>
+              <li>Board-ready reporting</li>
+            </ul>
+            <div class="service-col-action">
+              <a href="#contact" class="row-link" data-prefill-service="Fractional CTO">Inquire <span aria-hidden="true">→</span></a>
+            </div>
           </article>
 
-          <article class="engage">
-            <div><p class="engage-time">Fixed scope</p><h3>Product build</h3></div>
-            <p class="engage-desc">End-to-end delivery of web platforms, SaaS products, e-commerce and internal tools — from discovery and design to launch and handover.</p>
-            <ul class="engage-items"><li>MVPs and SaaS platforms</li><li>E-commerce and CMS</li><li>APIs and integrations</li><li>Cloud and DevOps</li></ul>
+          <article class="service-row">
+            <div class="service-col-id">
+              <span class="idx">03</span>
+              <span class="service-term">Fixed scope</span>
+            </div>
+            <div class="service-col-main">
+              <h3>Product build</h3>
+              <p>End-to-end delivery of web platforms, SaaS applications, e-commerce stores, and internal operations tools — from scoping and architecture through launch and handover.</p>
+            </div>
+            <ul class="service-col-list">
+              <li>MVPs &amp; SaaS platforms</li>
+              <li>E-commerce &amp; CMS</li>
+              <li>APIs &amp; integrations</li>
+              <li>Cloud &amp; DevOps setup</li>
+            </ul>
+            <div class="service-col-action">
+              <a href="#contact" class="row-link" data-prefill-service="Product build">Inquire <span aria-hidden="true">→</span></a>
+            </div>
           </article>
 
-          <article class="engage">
-            <div><p class="engage-time">Retainer</p><h3>Growth engineering</h3></div>
-            <p class="engage-desc">Where development meets digital marketing: SEO, paid acquisition, conversion-optimised landing pages and the data stack to measure it all.</p>
-            <ul class="engage-items"><li>Technical and content SEO</li><li>Google and Meta Ads</li><li>CRO and A/B testing</li><li>GA4, GTM and dashboards</li></ul>
+          <article class="service-row">
+            <div class="service-col-id">
+              <span class="idx">04</span>
+              <span class="service-term">Retainer</span>
+            </div>
+            <div class="service-col-main">
+              <h3>Growth engineering</h3>
+              <p>Where development meets digital marketing: technical SEO, paid acquisition, conversion-focused landing systems, and the analytics pipeline required to measure return.</p>
+            </div>
+            <ul class="service-col-list">
+              <li>Technical &amp; content SEO</li>
+              <li>Google &amp; Meta Ads</li>
+              <li>CRO &amp; A/B testing</li>
+              <li>GA4, GTM &amp; dashboards</li>
+            </ul>
+            <div class="service-col-action">
+              <a href="#contact" class="row-link" data-prefill-service="Growth engineering">Inquire <span aria-hidden="true">→</span></a>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ============ SYSTEMS DIAGRAM ============ -->
-    <section class="section systems" id="systems">
+    <!-- ============ 03 / SELECTED WORK ============ -->
+    <section class="section section-ruled" id="work">
       <div class="container">
-        <div class="section-head section-head--split">
+        <div class="sec-head sec-head--wrap reveal">
           <div>
-            <p class="section-tag">Systems</p>
-            <h2 class="section-title">The whole system, not only the app</h2>
+            <p class="eyebrow"><span class="eyebrow-num">03</span>Case studies</p>
+            <h2 class="sec-title">Selected <em>engagements</em></h2>
           </div>
-          <p class="section-aside">Product, platform and marketing are one system. I design how traffic arrives, how the product serves it, and how every event is measured — so growth is predictable, not lucky.</p>
+
+          <div class="filters" role="group" aria-label="Filter case studies">
+            <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All <span class="f-count">4</span></button>
+            <button class="filter" type="button" data-filter="dev" aria-pressed="false">Engineering <span class="f-count">3</span></button>
+            <button class="filter" type="button" data-filter="marketing" aria-pressed="false">Marketing <span class="f-count">3</span></button>
+          </div>
         </div>
 
-        <div class="diagram">
+        <div class="work-grid reveal">
+          <!-- Case 01 -->
+          <article class="case-card" data-cat="dev marketing">
+            <div class="case-plate" aria-hidden="true">
+              <svg viewBox="0 0 400 180" class="case-svg">
+                <rect x="28" y="24" width="344" height="132" class="cs-frame" />
+                <line x1="28" y1="52" x2="372" y2="52" class="cs-line" />
+                <circle cx="46" cy="38" r="3" class="cs-dot" />
+                <circle cx="58" cy="38" r="3" class="cs-dot" />
+                <rect x="46" y="68" width="110" height="72" class="cs-block" />
+                <rect x="172" y="68" width="58" height="32" class="cs-block-soft" />
+                <rect x="242" y="68" width="58" height="32" class="cs-block-soft" />
+                <rect x="312" y="68" width="44" height="32" class="cs-block-accent" />
+                <line x1="172" y1="118" x2="356" y2="118" class="cs-line" />
+                <line x1="172" y1="132" x2="300" y2="132" class="cs-line-accent" />
+                <polyline points="54,126 78,108 102,114 130,86 146,92" class="cs-chart" />
+                <circle cx="130" cy="86" r="3.5" class="cs-accent-dot" />
+              </svg>
+              <span class="case-plate-tag">STOREFRONT · MARGIN LOOP</span>
+            </div>
+            <div class="case-body">
+              <div class="case-meta">
+                <span class="idx">01</span>
+                <span>E-commerce</span>
+                <span class="case-tags"><em>Build</em><em>Growth</em></span>
+              </div>
+              <h3>D2C storefront rebuild and launch</h3>
+              <dl class="case-dl">
+                <div><dt>Challenge</dt><dd>A slow, plugin-heavy store losing mobile conversions and leaking ad spend.</dd></div>
+                <div><dt>Approach</dt><dd>Rebuilt as a lean, mobile-first storefront and relaunched with search and paid social structured around contribution margin.</dd></div>
+              </dl>
+              <a href="#contact" class="row-link case-cta" data-prefill-service="Product build">Discuss a similar project <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <!-- Case 02 -->
+          <article class="case-card" data-cat="marketing">
+            <div class="case-plate" aria-hidden="true">
+              <svg viewBox="0 0 400 180" class="case-svg">
+                <line x1="36" y1="146" x2="364" y2="146" class="cs-line" />
+                <line x1="36" y1="112" x2="364" y2="112" class="cs-grid" />
+                <line x1="36" y1="78" x2="364" y2="78" class="cs-grid" />
+                <line x1="36" y1="44" x2="364" y2="44" class="cs-grid" />
+                <rect x="58" y="124" width="22" height="22" class="cs-block-soft" />
+                <rect x="104" y="114" width="22" height="32" class="cs-block-soft" />
+                <rect x="150" y="98" width="22" height="48" class="cs-block-soft" />
+                <rect x="196" y="84" width="22" height="62" class="cs-block" />
+                <rect x="242" y="64" width="22" height="82" class="cs-block" />
+                <rect x="288" y="46" width="22" height="100" class="cs-block-accent" />
+                <rect x="334" y="34" width="22" height="112" class="cs-block-accent" />
+                <path d="M58,120 C140,110 210,80 345,30" class="cs-chart" />
+                <circle cx="345" cy="30" r="4" class="cs-accent-dot" />
+              </svg>
+              <span class="case-plate-tag">ORGANIC · TOPIC CLUSTERS</span>
+            </div>
+            <div class="case-body">
+              <div class="case-meta">
+                <span class="idx">02</span>
+                <span>B2B Services</span>
+                <span class="case-tags"><em>SEO Strategy</em></span>
+              </div>
+              <h3>Organic growth for a services brand</h3>
+              <dl class="case-dl">
+                <div><dt>Challenge</dt><dd>Invisible in search and overly dependent on word-of-mouth referrals.</dd></div>
+                <div><dt>Approach</dt><dd>Technical SEO audit, site architecture overhaul, and a topic-cluster content engine turning organic search into the primary lead channel.</dd></div>
+              </dl>
+              <a href="#contact" class="row-link case-cta" data-prefill-service="Growth engineering">Discuss a similar project <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <!-- Case 03 -->
+          <article class="case-card" data-cat="dev">
+            <div class="case-plate" aria-hidden="true">
+              <svg viewBox="0 0 400 180" class="case-svg">
+                <rect x="36" y="32" width="90" height="44" class="cs-frame" />
+                <rect x="155" y="68" width="90" height="44" class="cs-block-accent" />
+                <rect x="274" y="32" width="90" height="44" class="cs-frame" />
+                <rect x="36" y="108" width="90" height="44" class="cs-frame" />
+                <rect x="274" y="108" width="90" height="44" class="cs-frame" />
+                <path d="M126,54 H140 V90 H155" class="cs-line" />
+                <path d="M126,130 H140 V90 H155" class="cs-line" />
+                <path d="M245,90 H260 V54 H274" class="cs-line-accent" />
+                <path d="M245,90 H260 V130 H274" class="cs-line" />
+                <text x="81" y="58" text-anchor="middle" class="cs-node-txt">ADMIN</text>
+                <text x="81" y="134" text-anchor="middle" class="cs-node-txt">PORTAL</text>
+                <text x="200" y="94" text-anchor="middle" class="cs-node-txt-inv">CORE API</text>
+                <text x="319" y="58" text-anchor="middle" class="cs-node-txt">BILLING</text>
+                <text x="319" y="134" text-anchor="middle" class="cs-node-txt">NOTIFY</text>
+              </svg>
+              <span class="case-plate-tag">SAAS · MULTI-ROLE API</span>
+            </div>
+            <div class="case-body">
+              <div class="case-meta">
+                <span class="idx">03</span>
+                <span>SaaS</span>
+                <span class="case-tags"><em>Fractional CTO</em></span>
+              </div>
+              <h3>Booking and operations platform</h3>
+              <dl class="case-dl">
+                <div><dt>Challenge</dt><dd>Daily operations fragmented across spreadsheets, manual notes, and phone calls.</dd></div>
+                <div><dt>Approach</dt><dd>Led architecture and delivery of a multi-role platform with a REST API, admin dashboard, integrated payments, and automated notifications.</dd></div>
+              </dl>
+              <a href="#contact" class="row-link case-cta" data-prefill-service="Fractional CTO">Discuss a similar project <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <!-- Case 04 -->
+          <article class="case-card" data-cat="dev marketing">
+            <div class="case-plate" aria-hidden="true">
+              <svg viewBox="0 0 400 180" class="case-svg">
+                <polygon points="48,36 352,36 312,72 88,72" class="cs-block-soft" />
+                <polygon points="94,80 306,80 272,116 128,116" class="cs-block" />
+                <polygon points="134,124 266,124 238,154 162,154" class="cs-block-accent" />
+                <text x="200" y="58" text-anchor="middle" class="cs-node-txt">PAID &amp; ORGANIC TRAFFIC</text>
+                <text x="200" y="102" text-anchor="middle" class="cs-node-txt">SERVER-SIDE GTM + GA4</text>
+                <text x="200" y="143" text-anchor="middle" class="cs-node-txt-inv">CRM QUALIFIED</text>
+              </svg>
+              <span class="case-plate-tag">FUNNEL · ATTRIBUTION</span>
+            </div>
+            <div class="case-body">
+              <div class="case-meta">
+                <span class="idx">04</span>
+                <span>Education</span>
+                <span class="case-tags"><em>Growth Eng</em></span>
+              </div>
+              <h3>Lead-gen funnel and tracking stack</h3>
+              <dl class="case-dl">
+                <div><dt>Challenge</dt><dd>Rising acquisition costs with unreliable client-side conversion attribution.</dd></div>
+                <div><dt>Approach</dt><dd>Landing-page system, GA4 and GTM with server-side events, CRM automation, and structured A/B tests across Google and Meta Ads.</dd></div>
+              </dl>
+              <a href="#contact" class="row-link case-cta" data-prefill-service="Growth engineering">Discuss a similar project <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 / SYSTEMS & PROCESS ============ -->
+    <section class="section section-band" id="systems">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-num">04</span>Approach</p>
+            <h2 class="sec-title">One connected <em>system</em></h2>
+          </div>
+          <p class="sec-aside">Product, platform, and marketing belong in one blueprint — how traffic arrives, how the software serves it, and how every event closes the loop.</p>
+        </div>
+
+        <div class="blueprint reveal">
+          <div class="blueprint-head">
+            <span>FIG. 02 — REFERENCE ARCHITECTURE</span>
+            <div class="blueprint-legend">
+              <span><i class="lg-box"></i>Core Engineering</span>
+              <span><i class="lg-box lg-accent"></i>Growth &amp; Telemetry</span>
+              <span><i class="lg-line"></i>Server-side Event Loop</span>
+            </div>
+          </div>
+
           <div class="diagram-scroll">
-            <svg class="arch" viewBox="0 0 1000 560" role="img" aria-labelledby="arch-title">
-              <title id="arch-title">Architecture diagram: users and marketing channels flow through apps and landing pages to an API that connects auth, payments, CRM and analytics services, backed by a database and dashboards.</title>
+            <svg class="arch" viewBox="0 0 1000 420" role="img" aria-labelledby="arch-title">
+              <title id="arch-title">Architecture diagram showing users and ads/SEO flowing through web apps and landing pages into an API gateway, connected to auth, payments, CRM, analytics, database and dashboards with a server-side tracking feedback loop.</title>
 
               <g class="arch-paths">
-                <path id="p1" d="M180,258 C210,258 210,148 240,148" pathLength="1" />
-                <path id="p2" d="M180,258 C210,258 210,368 240,368" pathLength="1" />
-                <path id="p3" d="M180,468 C210,468 210,368 240,368" pathLength="1" />
-                <path id="p4" d="M380,148 C415,148 415,258 450,258" pathLength="1" />
-                <path id="p5" d="M380,368 C415,368 415,258 450,258" pathLength="1" />
-                <path id="p6" d="M590,258 C620,258 620,68 650,68" pathLength="1" />
-                <path id="p7" d="M590,258 C620,258 620,188 650,188" pathLength="1" />
-                <path id="p8" d="M590,258 C620,258 620,308 650,308" pathLength="1" />
-                <path id="p9" d="M590,258 C620,258 620,428 650,428" pathLength="1" />
-                <path id="p10" d="M800,68 C825,68 825,188 850,188" pathLength="1" />
-                <path id="p11" d="M800,188 L850,188" pathLength="1" />
-                <path id="p12" d="M800,308 C825,308 825,188 850,188" pathLength="1" />
-                <path id="p13" d="M800,428 L850,428" pathLength="1" />
-                <path id="p14" class="track" d="M310,396 C310,520 725,530 725,456" pathLength="1" />
-              </g>
-
-              <g class="arch-packets">
-                <circle r="3.5"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
-                <circle r="3.5"><animateMotion dur="2.8s" begin="0.6s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
-                <circle r="3.5"><animateMotion dur="2.2s" begin="0.3s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
-                <circle r="3.5"><animateMotion dur="2s" begin="0.9s" repeatCount="indefinite"><mpath href="#p4"/></animateMotion></circle>
-                <circle r="3.5"><animateMotion dur="2.3s" begin="1.2s" repeatCount="indefinite"><mpath href="#p5"/></animateMotion></circle>
-                <circle r="3.5"><animateMotion dur="2.6s" begin="0.2s" repeatCount="indefinite"><mpath href="#p6"/></animateMotion></circle>
-                <circle r="3.5"><animateMotion dur="2.1s" begin="1s" repeatCount="indefinite"><mpath href="#p7"/></animateMotion></circle>
-                <circle r="3.5"><animateMotion dur="2.4s" begin="0.5s" repeatCount="indefinite"><mpath href="#p8"/></animateMotion></circle>
-                <circle r="3.5"><animateMotion dur="2.7s" begin="1.4s" repeatCount="indefinite"><mpath href="#p9"/></animateMotion></circle>
-                <circle r="3.5"><animateMotion dur="1.8s" begin="0.4s" repeatCount="indefinite"><mpath href="#p10"/></animateMotion></circle>
-                <circle r="3.5"><animateMotion dur="1.2s" begin="0.8s" repeatCount="indefinite"><mpath href="#p11"/></animateMotion></circle>
-                <circle r="3.5"><animateMotion dur="1.9s" begin="0.1s" repeatCount="indefinite"><mpath href="#p12"/></animateMotion></circle>
-                <circle r="3.5"><animateMotion dur="1.2s" begin="0.7s" repeatCount="indefinite"><mpath href="#p13"/></animateMotion></circle>
-                <circle r="4" class="is-track"><animateMotion dur="4s" begin="0.5s" repeatCount="indefinite"><mpath href="#p14"/></animateMotion></circle>
+                <path id="p1" d="M170,130 C205,130 205,96 240,96" />
+                <path id="p2" d="M170,130 C205,130 205,244 240,244" />
+                <path id="p3" d="M170,290 C205,290 205,244 240,244" />
+                <path id="p4" d="M380,96 C415,96 415,170 450,170" />
+                <path id="p5" d="M380,244 C415,244 415,170 450,170" />
+                <path id="p6" d="M590,170 C620,170 620,56 650,56" />
+                <path id="p7" d="M590,170 C620,170 620,132 650,132" />
+                <path id="p8" d="M590,170 C620,170 620,208 650,208" />
+                <path id="p9" d="M590,170 C620,170 620,284 650,284" />
+                <path id="p10" d="M795,56 C822,56 822,132 850,132" />
+                <path id="p11" d="M795,132 H850" />
+                <path id="p12" d="M795,208 C822,208 822,132 850,132" />
+                <path id="p13" d="M795,284 H850" />
+                <path class="track-flow" d="M310,272 C310,364 722,364 722,312" />
               </g>
 
               <g class="arch-nodes">
-                <g class="node"><rect x="40" y="230" width="140" height="56" rx="10"/><text x="110" y="263">Users</text></g>
-                <g class="node node--mkt"><rect x="40" y="440" width="140" height="56" rx="10"/><text x="110" y="473">Ads &amp; SEO</text></g>
-                <g class="node"><rect x="240" y="120" width="140" height="56" rx="10"/><text x="310" y="153">Web / Mobile App</text></g>
-                <g class="node node--mkt"><rect x="240" y="340" width="140" height="56" rx="10"/><text x="310" y="373">Landing Pages</text></g>
-                <g class="node node--core"><rect x="450" y="230" width="140" height="56" rx="10"/><text x="520" y="263">API Gateway</text></g>
-                <g class="node"><rect x="650" y="40" width="150" height="56" rx="10"/><text x="725" y="73">Auth &amp; Users</text></g>
-                <g class="node"><rect x="650" y="160" width="150" height="56" rx="10"/><text x="725" y="193">Payments</text></g>
-                <g class="node node--mkt"><rect x="650" y="280" width="150" height="56" rx="10"/><text x="725" y="313">CRM &amp; Email</text></g>
-                <g class="node node--mkt"><rect x="650" y="400" width="150" height="56" rx="10"/><text x="725" y="433">Analytics</text></g>
-                <g class="node"><rect x="850" y="160" width="130" height="56" rx="10"/><text x="915" y="193">Database</text></g>
-                <g class="node node--mkt"><rect x="850" y="400" width="130" height="56" rx="10"/><text x="915" y="433">Dashboards</text></g>
+                <g class="node"><rect x="30" y="102" width="140" height="56" rx="2"/><text x="100" y="135">Users</text></g>
+                <g class="node node--mkt"><rect x="30" y="262" width="140" height="56" rx="2"/><text x="100" y="295">Ads &amp; SEO</text></g>
+                <g class="node"><rect x="240" y="68" width="140" height="56" rx="2"/><text x="310" y="101">Web / Mobile App</text></g>
+                <g class="node node--mkt"><rect x="240" y="216" width="140" height="56" rx="2"/><text x="310" y="249">Landing Pages</text></g>
+                <g class="node node--core"><rect x="450" y="142" width="140" height="56" rx="2"/><text x="520" y="175">API Gateway</text></g>
+                <g class="node"><rect x="650" y="28" width="145" height="56" rx="2"/><text x="722" y="61">Auth &amp; Users</text></g>
+                <g class="node"><rect x="650" y="104" width="145" height="56" rx="2"/><text x="722" y="137">Payments</text></g>
+                <g class="node node--mkt"><rect x="650" y="180" width="145" height="56" rx="2"/><text x="722" y="213">CRM &amp; Email</text></g>
+                <g class="node node--mkt"><rect x="650" y="256" width="145" height="56" rx="2"/><text x="722" y="289">Analytics</text></g>
+                <g class="node"><rect x="850" y="104" width="120" height="56" rx="2"/><text x="910" y="137">Database</text></g>
+                <g class="node node--mkt"><rect x="850" y="256" width="120" height="56" rx="2"/><text x="910" y="289">Dashboards</text></g>
               </g>
 
               <g class="arch-labels">
-                <text x="110" y="545">Acquire</text>
-                <text x="310" y="545">Experience</text>
-                <text x="520" y="545">Orchestrate</text>
-                <text x="725" y="545">Services</text>
-                <text x="915" y="545">Data</text>
-                <text x="520" y="508" class="track-label">server-side tracking</text>
+                <text x="100" y="398">01 ACQUIRE</text>
+                <text x="310" y="398">02 EXPERIENCE</text>
+                <text x="520" y="398">03 ORCHESTRATE</text>
+                <text x="722" y="398">04 SERVICES</text>
+                <text x="910" y="398">05 DATA</text>
+                <text x="520" y="336" class="track-label">SERVER-SIDE TRACKING LOOP</text>
               </g>
             </svg>
           </div>
-          <p class="diagram-hint" aria-hidden="true">Swipe to see the full diagram</p>
-          <div class="diagram-legend">
-            <span><i class="lg-eng"></i>Engineering</span>
-            <span><i class="lg-mkt"></i>Marketing and data</span>
-            <span><i class="lg-pkt"></i>Live requests</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ WORK ============ -->
-    <!-- EDIT: add real results to each case study (a figure and what it measures) once you can share them. -->
-    <section class="section work" id="work">
-      <div class="container">
-        <div class="section-head section-head--split">
-          <div>
-            <p class="section-tag">Case studies</p>
-            <h2 class="section-title">Selected engagements</h2>
-          </div>
-          <div class="filters" role="group" aria-label="Filter case studies">
-            <button class="filter is-active" data-filter="all" aria-pressed="true">All</button>
-            <button class="filter" data-filter="dev" aria-pressed="false">Engineering</button>
-            <button class="filter" data-filter="marketing" aria-pressed="false">Marketing</button>
-          </div>
+          <p class="diagram-hint" aria-hidden="true">Scroll horizontally to view full blueprint →</p>
         </div>
 
-        <div class="work-list">
-          <article class="project" data-cat="dev marketing">
-            <p class="project-meta"><span>01</span>E-commerce · Build and growth</p>
-            <h3>D2C storefront rebuild and launch</h3>
-            <dl class="project-notes">
-              <div><dt>Challenge</dt><dd>A slow, plugin-heavy store losing mobile conversions</dd></div>
-              <div><dt>Approach</dt><dd>Rebuilt as a lean, mobile-first storefront and relaunched with search and paid social planned around contribution margin</dd></div>
-            </dl>
-          </article>
-
-          <article class="project" data-cat="marketing">
-            <p class="project-meta"><span>02</span>B2B services · SEO strategy</p>
-            <h3>Organic growth for a services brand</h3>
-            <dl class="project-notes">
-              <div><dt>Challenge</dt><dd>Invisible in search and dependent on referrals</dd></div>
-              <div><dt>Approach</dt><dd>Technical SEO audit, site architecture overhaul and a topic-cluster content strategy that made organic the top lead channel</dd></div>
-            </dl>
-          </article>
-
-          <article class="project" data-cat="dev">
-            <p class="project-meta"><span>03</span>SaaS · Fractional CTO</p>
-            <h3>Booking and operations platform</h3>
-            <dl class="project-notes">
-              <div><dt>Challenge</dt><dd>Operations running on spreadsheets and phone calls</dd></div>
-              <div><dt>Approach</dt><dd>Led architecture and delivery of a multi-role platform with a REST API, admin dashboard, payments and automated notifications</dd></div>
-            </dl>
-          </article>
-
-          <article class="project" data-cat="dev marketing">
-            <p class="project-meta"><span>04</span>Education · Growth engineering</p>
-            <h3>Lead-gen funnel and tracking stack</h3>
-            <dl class="project-notes">
-              <div><dt>Challenge</dt><dd>Rising ad costs with no reliable attribution</dd></div>
-              <div><dt>Approach</dt><dd>Landing-page system, GA4 and GTM with server-side events, CRM automation and structured A/B tests across Google and Meta</dd></div>
-            </dl>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ PROCESS ============ -->
-    <section class="section process" id="process">
-      <div class="container">
-        <div class="section-head">
-          <p class="section-tag">Process</p>
-          <h2 class="section-title">How an engagement runs</h2>
-        </div>
-        <ol class="process-grid">
-          <li><span class="step-time">Week 0</span><h3>Discover</h3><p>Free discovery call. We map goals, constraints, budget and what success looks like in numbers.</p></li>
-          <li><span class="step-time">Week 1–2</span><h3>Diagnose</h3><p>Audit the product, stack and funnel. Find where value leaks — speed, UX, targeting or tracking.</p></li>
-          <li><span class="step-time">Week 2–3</span><h3>Architect</h3><p>A KPI tree, technical plan and channel mix. Every task maps to a business metric and a cost.</p></li>
-          <li><span class="step-time">Sprints</span><h3>Build and launch</h3><p>Two-week sprints with demos, clean tested code and campaigns — measurement live from day one.</p></li>
-          <li><span class="step-time">Ongoing</span><h3>Scale</h3><p>Read the data, double down on winners, automate the repeatable and hand over with documentation.</p></li>
+        <ol class="process-grid reveal">
+          <li>
+            <span class="step-num">00 · Week 0</span>
+            <h3>Discover</h3>
+            <p>Free discovery call to map goals, constraints, timeline, and what measurable success looks like.</p>
+          </li>
+          <li>
+            <span class="step-num">01 · Week 1–2</span>
+            <h3>Diagnose</h3>
+            <p>Audit the product, codebase, and funnel to find where value leaks — speed, UX, targeting, or tracking.</p>
+          </li>
+          <li>
+            <span class="step-num">02 · Week 2–3</span>
+            <h3>Architect</h3>
+            <p>A concrete KPI tree, technical blueprint, and channel plan where every deliverable maps to a cost and outcome.</p>
+          </li>
+          <li>
+            <span class="step-num">03 · Sprints</span>
+            <h3>Build &amp; launch</h3>
+            <p>Two-week sprints with live demos, tested code, and campaigns — telemetry verified from day one.</p>
+          </li>
+          <li>
+            <span class="step-num">04 · Ongoing</span>
+            <h3>Scale</h3>
+            <p>Read the data, double down on winners, automate repeatable ops, and hand over with crisp docs.</p>
+          </li>
         </ol>
       </div>
     </section>
 
-    <!-- ============ EXPERIENCE ============ -->
+    <!-- ============ 05 / JOURNEY & TOOLKIT ============ -->
     <section class="section" id="experience">
       <div class="container">
-        <div class="section-head">
-          <p class="section-tag">Journey</p>
-          <h2 class="section-title">From first commit to CTO</h2>
+        <div class="sec-head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-num">05</span>Journey</p>
+            <h2 class="sec-title">From first commit to <em>CTO</em></h2>
+          </div>
+          <p class="sec-aside">Twelve years spanning startups, agencies, multi-company enterprise IT in Doha, and product leadership in Kerala.</p>
         </div>
-        <!-- Bars: --s and --e are years since Jan 2014 on a 13.25-year scale (to Q1 2027) -->
-        <figure class="log" aria-label="Career log from 2014 to now">
-          <figcaption class="log-head">Career log <span>2014 – now</span></figcaption>
-          <ol>
-            <li><time datetime="2014-04">2014-04</time><span><b>First commit</b> Library Genie, CUSAT</span><i class="bar" style="--s:0.25;--e:0.33"></i></li>
-            <li><time datetime="2014-05">2014-05</time><span><b>Web developer</b> Decs Technologies</span><i class="bar" style="--s:0.33;--e:0.92"></i></li>
-            <li><time datetime="2015-01">2015-01</time><span><b>PHP developer</b> Meridian Solutions</span><i class="bar" style="--s:1;--e:2.17"></i></li>
-            <li><time datetime="2016-05">2016-05</time><span><b>Technical support</b> Raaz IT Solutions</span><i class="bar" style="--s:2.33;--e:2.5"></i></li>
-            <li><time datetime="2016-08">2016-08</time><span><b>Full-stack developer</b> Bixzed Technology</span><i class="bar" style="--s:2.58;--e:3.17"></i></li>
-            <li><time datetime="2017-03">2017-03</time><span><b>IT engineer and web developer</b> Albidaa Group, Doha</span><i class="bar" style="--s:3.17;--e:8.25"></i></li>
-            <li><time datetime="2021-07">2021-07</time><span><b>Co-founder and CTO</b> Dockcode Infotech</span><i class="bar" style="--s:7.5;--e:12.92"></i></li>
-            <li><time datetime="2024-01">2024-01</time><span><b>Tech lead</b> Migobucks Technologies</span><i class="bar" style="--s:10;--e:11.5"></i></li>
-            <li class="is-now"><time>now</time><span><b>Taking projects</b> for Q1 2027</span><i class="bar" style="--s:12.92;--e:13.25"></i></li>
-          </ol>
-          <div class="log-axis" aria-hidden="true"><span>2014</span><span>2020</span><span>2027</span></div>
+
+        <figure class="contrib-board reveal" id="career-contrib" aria-label="GitHub-style yearly career contribution chart from 2014 to 2026">
+          <figcaption class="contrib-top">
+            <div class="contrib-heading">
+              <span class="contrib-title">Career activity</span>
+              <span class="contrib-total" id="contrib-total">152 active months · 2014–2026</span>
+            </div>
+            <div class="contrib-scale" aria-hidden="true">
+              <span>Less</span>
+              <i class="gh-swatch" data-lv="0"></i>
+              <i class="gh-swatch" data-lv="1"></i>
+              <i class="gh-swatch" data-lv="2"></i>
+              <i class="gh-swatch" data-lv="3"></i>
+              <i class="gh-swatch" data-lv="4"></i>
+              <span>More</span>
+            </div>
+          </figcaption>
+
+          <div class="contrib-layout">
+            <div class="contrib-grid-wrap">
+              <div class="contrib-matrix" id="contrib-matrix" aria-label="Horizontal yearly career activity chart"></div>
+            </div>
+
+            <aside class="contrib-inspector" id="contrib-inspector" aria-live="polite">
+              <div class="ci-head">
+                <span class="ci-period" id="ci-period">2026</span>
+                <span class="ci-badge" id="ci-badge">Leadership</span>
+              </div>
+              <p class="ci-summary" id="ci-summary">12 of 12 active months · Co-founder &amp; CTO at Dockcode Infotech.</p>
+              <ul class="ci-roles" id="ci-roles"></ul>
+              <p class="ci-milestone" id="ci-milestone" hidden></p>
+              <div class="ci-actions">
+                <button type="button" class="btn btn-sm btn-outline" id="ci-filter-btn">Filter timeline to 2026</button>
+                <button type="button" class="text-btn" id="ci-reset-btn" hidden>Show all</button>
+              </div>
+            </aside>
+          </div>
+
+          <div class="contrib-foot">
+            <div class="contrib-key" aria-hidden="true">
+              <span><i class="gh-swatch" data-lv="0"></i>Gap</span>
+              <span><i class="gh-swatch" data-lv="1"></i>Foundation</span>
+              <span><i class="gh-swatch" data-lv="2"></i>Systems</span>
+              <span><i class="gh-swatch" data-lv="3"></i>Leadership</span>
+              <span><i class="gh-swatch" data-lv="4"></i>Dual role</span>
+              <span><i class="gh-dot-sample"></i>Milestone</span>
+            </div>
+            <span class="contrib-status" id="contrib-status">Select a year to filter the ledger below</span>
+          </div>
         </figure>
-        <div class="timeline">
-          <div class="tl-item">
-            <div class="tl-date">2021-07 – present<span class="tl-place">Kozhikode, Kerala · On-site</span></div>
+
+        <div class="timeline reveal" id="career-timeline">
+          <article class="tl-item" data-years="2021 2022 2023 2024 2025 2026">
+            <div class="tl-date">2021-07 — Present<span class="tl-place">Kozhikode, Kerala · On-site</span></div>
             <div class="tl-body">
-              <h3>Co-founder and CTO · <a href="https://dockcode.in" target="_blank" rel="noopener">Dockcode Infotech</a></h3>
-              <p>Co-founded Dockcode Infotech and lead its technology — owning technical strategy, architecture and delivery for the products and platforms the company builds for clients.</p>
+              <h3>Co-founder &amp; CTO · <a href="https://dockcode.in" target="_blank" rel="noopener">Dockcode Infotech</a></h3>
+              <p>Co-founded Dockcode Infotech and lead its technology — owning technical strategy, architecture, and delivery for client products and platforms.</p>
               <ul class="tags"><li>Leadership</li><li>Architecture</li><li>Consulting</li><li>Delivery</li></ul>
             </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-date">2024-01 – 2025-07<span class="tl-place">Kochi, Kerala · Hybrid</span></div>
+          </article>
+          <article class="tl-item" data-years="2024 2025">
+            <div class="tl-date">2024-01 — 2025-07<span class="tl-place">Kochi, Kerala · Hybrid</span></div>
             <div class="tl-body">
               <h3>Tech lead · Migobucks Technologies</h3>
-              <p>Led the engineering team — setting technical direction, reviewing code and planning delivery.</p>
-              <ul class="tags"><li>Tech leadership</li><li>Code review</li><li>Planning</li></ul>
+              <p>Led the engineering team — setting technical direction, reviewing code, and planning delivery.</p>
+              <ul class="tags"><li>Tech leadership</li><li>Code review</li><li>Delivery planning</li></ul>
             </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-date">2017-03 – 2022-04<span class="tl-place">Doha, Qatar</span></div>
+          </article>
+          <article class="tl-item" data-years="2017 2018 2019 2020 2021 2022">
+            <div class="tl-date">2017-03 — 2022-04<span class="tl-place">Doha, Qatar</span></div>
             <div class="tl-body">
-              <h3>IT engineer and web developer · Albidaa Group of Companies</h3>
-              <p>Five years handling IT and web development for a multi-company group — websites, internal systems and the infrastructure behind them.</p>
-              <ul class="tags"><li>Web development</li><li>IT infrastructure</li><li>Systems</li></ul>
+              <h3>IT engineer &amp; web developer · Albidaa Group of Companies</h3>
+              <p>Five years overseeing IT and web development for a multi-company group — websites, internal systems, and the infrastructure supporting them.</p>
+              <ul class="tags"><li>Web development</li><li>IT infrastructure</li><li>Enterprise systems</li></ul>
             </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-date">2016-08 – 2017-03</div>
+          </article>
+          <article class="tl-item" data-years="2016 2017">
+            <div class="tl-date">2016-08 — 2017-03</div>
             <div class="tl-body">
               <h3>Full-stack developer · Bixzed Technology</h3>
               <p>Built web applications across the front end and back end.</p>
-              <ul class="tags"><li>Full-stack</li><li>Web apps</li></ul>
+              <ul class="tags"><li>Full-stack</li><li>Web applications</li></ul>
             </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-date">2016-05 – 2016-07</div>
+          </article>
+          <article class="tl-item" data-years="2016">
+            <div class="tl-date">2016-05 — 2016-07</div>
             <div class="tl-body">
               <h3>Technical support specialist · Raaz IT Solutions WLL</h3>
               <p>Provided technical support and troubleshooting for client systems.</p>
               <ul class="tags"><li>Support</li><li>Troubleshooting</li></ul>
             </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-date">2015-01 – 2016-03</div>
+          </article>
+          <article class="tl-item" data-years="2015 2016">
+            <div class="tl-date">2015-01 — 2016-03</div>
             <div class="tl-body">
               <h3>PHP developer · Meridian Solutions Inc</h3>
               <p>Developed and maintained PHP-based web applications and websites.</p>
               <ul class="tags"><li>PHP</li><li>MySQL</li><li>Web</li></ul>
             </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-date">2014-05 – 2014-12<span class="tl-place">Calicut, Kerala</span></div>
+          </article>
+          <article class="tl-item" data-years="2014">
+            <div class="tl-date">2014-05 — 2014-12<span class="tl-place">Calicut, Kerala</span></div>
             <div class="tl-body">
               <h3>Web developer · Decs Technologies</h3>
               <p>First professional role after the internship — building websites for clients.</p>
               <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
             </div>
-          </div>
-          <div class="tl-item">
-            <div class="tl-date">2014-04<span class="tl-place">Cochin University of Science and Technology · Internship</span></div>
+          </article>
+          <article class="tl-item" data-years="2014">
+            <div class="tl-date">2014-04<span class="tl-place">CUSAT · Internship</span></div>
             <div class="tl-body">
-              <h3>First commit<span class="tl-sub">Library Genie for Orell Honeycomb</span></h3>
-              <p>Where my career started. As my internship project I built <b>Library Genie</b>, the library module of <b>Orell Honeycomb</b> — a campus automation system. It was the project that turned writing code into a career, and the first step on the road from intern to CTO.</p>
+              <h3>First commit <span class="tl-sub">Library Genie for Orell Honeycomb</span></h3>
+              <p>Where it started. As my internship project at Cochin University of Science and Technology, I built <strong>Library Genie</strong>, the library module of <strong>Orell Honeycomb</strong> — a campus automation system.</p>
               <ul class="tags"><li>Internship</li><li>Campus automation</li><li>Library management</li></ul>
+            </div>
+          </article>
+        </div>
+
+        <div class="toolkit-block reveal" id="stack">
+          <div class="toolkit-head">
+            <span class="eyebrow"><span class="eyebrow-num">INDEX</span>Toolkit</span>
+            <span class="toolkit-note">Core stack across engineering, acquisition &amp; analytics</span>
+          </div>
+          <div class="stack-grid">
+            <div class="stack-col"><h3>Frontend</h3><ul><li>JavaScript / TypeScript</li><li>React &amp; Next.js</li><li>HTML5 &amp; CSS3</li><li>Tailwind CSS</li></ul></div>
+            <div class="stack-col"><h3>Backend &amp; Cloud</h3><ul><li>Node.js</li><li>PHP &amp; Laravel</li><li>MySQL &amp; PostgreSQL</li><li>AWS · Docker · CI/CD</li></ul></div>
+            <div class="stack-col"><h3>Marketing</h3><ul><li>Google Ads</li><li>Meta Ads Manager</li><li>SEMrush &amp; Ahrefs</li><li>Search Console</li></ul></div>
+            <div class="stack-col"><h3>Data &amp; Automation</h3><ul><li>GA4 &amp; Tag Manager</li><li>Looker Studio</li><li>HubSpot &amp; CRMs</li><li>Zapier · Email automation</li></ul></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 06 / FAQ ============ -->
+    <section class="section section-ruled" id="faq">
+      <div class="container faq-layout">
+        <div class="faq-side reveal">
+          <p class="eyebrow"><span class="eyebrow-num">06</span>FAQ</p>
+          <h2 class="sec-title">Questions clients <em>ask first</em></h2>
+          <p class="faq-note">Have something specific in mind? Email <a href="mailto:shakkeert@live.in">shakkeert@live.in</a> directly.</p>
+        </div>
+
+        <div class="faq-list reveal">
+          <details open>
+            <summary>What does a typical engagement look like?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Most engagements start with a short paid audit or a tightly scoped first milestone. You get a clear plan with costs and expected impact before any large commitment — then we move into fixed-scope builds or a monthly retainer.</p></div>
+          </details>
+          <details>
+            <summary>Can you work alongside my existing team or agency?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Yes. As a fractional CTO or technical advisor I regularly guide in-house developers, freelancers, or outsourced vendors — setting standards, reviewing pull requests, and keeping delivery honest.</p></div>
+          </details>
+          <details>
+            <summary>How is pricing structured?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Audits and product builds are fixed-price against an agreed scope. Advisory and growth work run on a monthly retainer. After the discovery call you’ll receive a crisp written proposal with no hidden line items.</p></div>
+          </details>
+          <details>
+            <summary>Do you work with international clients?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Yes. I work remotely with teams across time zones, maintaining reliable overlap hours, crisp async updates, and a demo at the end of every sprint.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 / CONTACT & BRIEF FORM ============ -->
+    <section class="section section-ruled contact-section" id="contact">
+      <div class="container contact-layout">
+        <div class="contact-left reveal">
+          <p class="eyebrow"><span class="eyebrow-num">07</span>Contact</p>
+          <h2 class="contact-title">Let’s build something <em>worth shipping.</em></h2>
+          <p class="contact-lede">Tell me what you’re building and where you want it to go. Send a brief using the form, or reach out directly — I reply within one business day.</p>
+
+          <div class="direct-box">
+            <span class="direct-label">Direct email</span>
+            <div class="direct-row">
+              <a class="direct-email" href="mailto:shakkeert@live.in">shakkeert@live.in</a>
+              <button class="btn btn-sm btn-outline copy-email" type="button" data-email="shakkeert@live.in">Copy</button>
+            </div>
+          </div>
+
+          <dl class="contact-meta">
+            <div>
+              <dt>Location</dt>
+              <dd>Kozhikode, Kerala · IST (UTC+5:30)</dd>
+            </div>
+            <div>
+              <dt>Local time</dt>
+              <dd><b class="clock">--:--</b> · <span class="availability-text">Checking availability…</span></dd>
+            </div>
+            <div>
+              <dt>Profiles</dt>
+              <dd class="social-links">
+                <a href="https://www.linkedin.com/in/shakkeert" target="_blank" rel="noopener">LinkedIn ↗</a>
+                <a href="https://github.com/shakkeert" target="_blank" rel="noopener">GitHub ↗</a>
+                <a href="https://twitter.com/shakkeert" target="_blank" rel="noopener">X / Twitter ↗</a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="contact-right reveal">
+          <div class="brief-card">
+            <form id="brief-form" novalidate>
+              <div class="brief-head">
+                <span>Project Brief</span>
+                <span class="brief-tag">No backend · Instant email draft</span>
+              </div>
+
+              <fieldset class="field-group">
+                <legend>Engagement type</legend>
+                <div class="chip-grid" role="radiogroup" aria-label="Engagement type">
+                  <label class="chip">
+                    <input type="radio" name="service" value="Audit & strategy" checked />
+                    <span>Audit &amp; strategy</span>
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="service" value="Fractional CTO" />
+                    <span>Fractional CTO</span>
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="service" value="Product build" />
+                    <span>Product build</span>
+                  </label>
+                  <label class="chip">
+                    <input type="radio" name="service" value="Growth engineering" />
+                    <span>Growth engineering</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="bf-name">Your name <span aria-hidden="true">*</span></label>
+                  <input id="bf-name" name="name" type="text" placeholder="Jane Doe" autocomplete="name" required />
+                  <small class="field-error" id="err-name" aria-live="polite"></small>
+                </div>
+                <div class="field">
+                  <label for="bf-email">Work email <span aria-hidden="true">*</span></label>
+                  <input id="bf-email" name="email" type="email" placeholder="jane@company.com" autocomplete="email" required />
+                  <small class="field-error" id="err-email" aria-live="polite"></small>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="bf-company">Company / URL</label>
+                  <input id="bf-company" name="company" type="text" placeholder="company.com" autocomplete="organization" />
+                </div>
+                <div class="field">
+                  <label for="bf-timeline">Target timeline</label>
+                  <select id="bf-timeline" name="timeline">
+                    <option value="Immediately">Immediately</option>
+                    <option value="1–2 months" selected>1–2 months</option>
+                    <option value="Q1 2027">Q1 2027</option>
+                    <option value="Just exploring">Just exploring</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="label-row">
+                  <label for="bf-message">Project details <span aria-hidden="true">*</span></label>
+                  <span class="char-count" id="char-count">0 / 800</span>
+                </div>
+                <textarea id="bf-message" name="message" rows="4" maxlength="800" placeholder="Share a brief overview of what you’re building, key goals, or bottlenecks you want to solve…" required></textarea>
+                <small class="field-error" id="err-message" aria-live="polite"></small>
+              </div>
+
+              <div class="brief-foot">
+                <button type="submit" class="btn btn-primary btn-block">Prepare project brief <span class="arrow" aria-hidden="true">→</span></button>
+                <p class="brief-privacy">Generates a ready-to-send email draft directly in your browser. Zero tracking, zero third-party storage.</p>
+              </div>
+            </form>
+
+            <div id="brief-success" class="brief-success" hidden>
+              <div class="success-head">
+                <span class="success-badge"><i class="status-dot" aria-hidden="true"></i>Brief ready</span>
+                <button type="button" class="text-btn" id="brief-edit">Edit brief</button>
+              </div>
+              <h3>Your inquiry is formatted and ready to send.</h3>
+              <p class="success-note">Open it straight in your mail client or copy the structured brief below.</p>
+              <pre class="brief-preview" id="brief-preview"></pre>
+              <div class="success-actions">
+                <a id="brief-mailto" href="mailto:shakkeert@live.in" class="btn btn-primary">Send via email app <span class="arrow" aria-hidden="true">→</span></a>
+                <button type="button" id="brief-copy" class="btn btn-outline">Copy brief</button>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    <!-- ============ STACK ============ -->
-    <section class="section stack" id="stack">
-      <div class="container">
-        <div class="section-head">
-          <p class="section-tag">Toolkit</p>
-          <h2 class="section-title">Tools I work with</h2>
-        </div>
-        <div class="stack-grid">
-          <div class="stack-col"><h3>Frontend</h3><ul><li>JavaScript / TypeScript</li><li>React and Next.js</li><li>HTML5 and CSS3</li><li>Tailwind CSS</li></ul></div>
-          <div class="stack-col"><h3>Backend and cloud</h3><ul><li>Node.js</li><li>PHP and Laravel</li><li>MySQL and PostgreSQL</li><li>AWS · Docker · CI/CD</li></ul></div>
-          <div class="stack-col"><h3>Marketing</h3><ul><li>Google Ads</li><li>Meta Ads Manager</li><li>SEMrush and Ahrefs</li><li>Search Console</li></ul></div>
-          <div class="stack-col"><h3>Data and automation</h3><ul><li>GA4 and Tag Manager</li><li>Looker Studio</li><li>HubSpot and CRMs</li><li>Zapier · Email automation</li></ul></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ FAQ ============ -->
-    <section class="section faq" id="faq">
-      <div class="container faq-grid">
-        <div>
-          <p class="section-tag">FAQ</p>
-          <h2 class="section-title">Questions clients ask first</h2>
-        </div>
-        <div class="faq-list">
-          <details open>
-            <summary>What does a typical engagement look like?<span class="faq-icon" aria-hidden="true"></span></summary>
-            <div class="faq-body"><p>Most start with a short paid audit or a scoped first milestone. You get a clear plan with costs and expected impact before any large commitment — then we move into fixed-scope builds or a monthly retainer.</p></div>
-          </details>
-          <details>
-            <summary>Can you work alongside my existing team or agency?<span class="faq-icon" aria-hidden="true"></span></summary>
-            <div class="faq-body"><p>Yes. As a fractional CTO or technical advisor I often guide in-house developers, freelancers or outsourced vendors — setting standards, reviewing work and keeping delivery on track.</p></div>
-          </details>
-          <details>
-            <summary>How is pricing structured?<span class="faq-icon" aria-hidden="true"></span></summary>
-            <div class="faq-body"><p>Audits and builds are fixed-price against an agreed scope. Advisory and growth work runs on a monthly retainer. You’ll get a written proposal after the discovery call — no surprises.</p></div>
-          </details>
-          <details>
-            <summary>Do you work with international clients?<span class="faq-icon" aria-hidden="true"></span></summary>
-            <div class="faq-body"><p>Yes — I work remotely with clients across time zones, with regular overlap hours, async updates and a demo at the end of every sprint.</p></div>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ CONTACT ============ -->
-    <section class="section contact" id="contact">
-      <div class="container contact-inner">
-        <p class="section-tag">Contact</p>
-        <h2 class="contact-title">Have a project in mind?</h2>
-        <p class="contact-lede">Book a free 30-minute discovery call. Tell me what you’re building and where you want it to go — I reply within one business day.</p>
-        <div class="contact-actions">
-          <a class="btn" href="mailto:shakkeert@live.in?subject=Discovery%20call">Book a discovery call</a>
-          <a class="contact-email" href="mailto:shakkeert@live.in">shakkeert@live.in</a>
-          <button class="copy-email" data-email="shakkeert@live.in">Copy email</button>
-        </div>
-        <ul class="socials">
-          <li><a href="https://www.linkedin.com/in/shakkeert" target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a href="https://github.com/shakkeert" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="https://twitter.com/shakkeert" target="_blank" rel="noopener">X / Twitter</a></li>
-        </ul>
-      </div>
-    </section>
   </main>
 
+  <!-- ============ FOOTER ============ -->
   <footer class="footer">
-    <div class="container">
-      <div class="footer-inner">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark brand-mark-sm" aria-hidden="true">ST<i></i></span>
         <span>© <span id="year">2026</span> Shakkeer Thottathil · Software consultant</span>
-        <span class="footer-clock">Local time <b class="clock">--:--</b> IST</span>
-        <a href="#top" class="back-top">Back to top</a>
       </div>
+      <div class="footer-links">
+        <a href="#services">Services</a>
+        <a href="#work">Work</a>
+        <a href="#experience">Journey</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <a href="#top" class="back-top">Back to top <span aria-hidden="true">↑</span></a>
     </div>
   </footer>
 

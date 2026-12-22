@@ -4,18 +4,36 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Page not found — Shakkeer Thottathil</title>
+  <meta name="theme-color" content="#f6f5f0" />
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
-  <script>try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+  <script>
+    try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  </script>
 </head>
 <body>
-  <main class="section contact" style="min-height:100svh;display:grid;place-items:center">
-    <div class="container contact-inner">
-      <p class="section-tag">Error 404</p>
-      <h1 class="contact-title">Page not found</h1>
-      <p class="contact-lede">This page doesn’t exist or has moved.</p>
-      <a href="/" class="btn">Back to home</a>
+  <header class="nav is-scrolled">
+    <div class="nav-inner">
+      <a href="/" class="brand" aria-label="Shakkeer Thottathil — home">
+        <span class="brand-mark" aria-hidden="true">ST<i></i></span>
+        <span class="brand-name">Shakkeer Thottathil</span>
+      </a>
+      <a href="/" class="btn btn-sm btn-outline">Back to index</a>
+    </div>
+  </header>
+
+  <main class="not-found">
+    <div class="container not-found-inner">
+      <p class="eyebrow"><span class="eyebrow-num">404</span> Page not found</p>
+      <h1 class="nf-title">This page isn’t in the <em>archive</em>.</h1>
+      <p class="nf-lede">The link may be outdated or the page may have moved. Head back to the main portfolio to explore services, case studies, or get in touch.</p>
+      <div class="nf-actions">
+        <a href="/" class="btn btn-primary">Return home <span class="arrow" aria-hidden="true">→</span></a>
+        <a href="/#contact" class="btn btn-outline">Start a project</a>
+      </div>
     </div>
   </main>
 </body>
