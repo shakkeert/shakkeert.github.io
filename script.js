@@ -700,6 +700,9 @@
     const G = matchMedia('(pointer: coarse)').matches ? 240 : 300; // candidate grid: ~22k points on touch phones, ~33k with a mouse
     const M = 512;   // resolution the photo is sampled at
     const FLY = 1.4; // seconds each particle takes to fly home
+    // depth scale and turning axis, measured from side profiles: nose tip to ear is ~0.95x eye-to-beard height,
+    // and the head turns on the neck, just behind the ears. Re-measure if the photo changes.
+    const DEPTH = 0.85, PIVOT = 0.1;
 
     const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
     // box blur of an n×n channel (rows, then columns); run twice it gives a soft falloff
@@ -746,7 +749,7 @@
           const fade = smooth(0.3, 0.85, soft[k]) * (1 - smooth(0.62, 1.05, e)) * (1 - smooth(0.35, 0.98, y));
           if (Math.random() > fade) continue; // particles thin out where it fades
           const r = px[k * 4], g = px[k * 4 + 1], b = px[k * 4 + 2];
-          const z = (dep[k * 4] / 255) * 0.55 + (Math.random() - 0.5) * 0.01; // real face shape from the depth map
+          const z = (dep[k * 4] / 255) * DEPTH + (Math.random() - 0.5) * 0.01; // real face shape from the depth map
           const a = Math.random() * Math.PI * 2, rad = 0.3 + Math.random() * 1.3;
           out.push(
             x, y, z,
@@ -770,17 +773,17 @@
         float k = clamp((uAge - aMeta.x) / ${FLY.toFixed(2)}, 0.0, 1.0);
         k = 1.0 - pow(1.0 - k, 3.0);
         vec3 p = mix(aFrom, aHome, k);
-        p.z += sin(uTime * 1.5 + aMeta.y) * 0.006 - 0.25; // pivot mid-head, like a neck, not at the back plane
+        p.z += sin(uTime * 1.5 + aMeta.y) * 0.006 - ${PIVOT.toFixed(3)}; // turn on the neck, not the back plane
         float cy = cos(uRot.y), sy = sin(uRot.y), cx = cos(uRot.x), sx = sin(uRot.x);
         vec3 q = vec3(p.x * cy + p.z * sy, p.y, p.z * cy - p.x * sy);
-        q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx + 0.25);
+        q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx + ${PIVOT.toFixed(3)});
         float s = 4.0 / max(4.0 - q.z, 0.6); // perspective, camera at z = 4
         vec2 xy = q.xy * s * 0.96;
         vec2 d = xy - uHolePos;
         float l = length(d);
         xy += d / max(l, 1e-4) * uHole * 0.11 * pow(max(0.0, 1.0 - l / 0.24), 2.0);
         gl_Position = vec4(xy.x, -xy.y, 0.0, 1.0);
-        float v = mix(uInk.x, uInk.y, clamp(aColor.r * (0.78 + q.z * 0.4), 0.0, 1.0)); // grayscale photo, nearer is lighter
+        float v = mix(uInk.x, uInk.y, clamp(aColor.r * (0.78 + q.z * 0.26), 0.0, 1.0)); // grayscale photo, nearer is lighter
         gl_PointSize = uPx * s * (0.5 + 0.9 * abs(v - uInk.z)); // halftone: points that stand out from the page draw bigger
         vColor = vec4(vec3(v), aColor.a * (0.3 + 0.7 * k)); // faint in flight, so the face sharpens as it lands
       }`;
@@ -838,7 +841,7 @@
 
         let ty = 0, tx = 0;
         if (!reduceMotion) {
-          if (now / 1000 - lastMove < 3) { ty = aimX * 0.55; tx = -aimY * 0.3; }
+          if (now / 1000 - lastMove < 3) { ty = aimX * 0.42; tx = -aimY * 0.25; } // past ~24 deg the unseen side of the head shows
           else { ty = Math.sin(t * 0.6) * 0.22; tx = Math.sin(t * 0.37) * 0.06; }
         }
         const turn = 1 - Math.exp(-dt * 4);
