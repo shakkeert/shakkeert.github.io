@@ -764,6 +764,7 @@
       attribute vec3 aHome; attribute vec3 aFrom; attribute vec4 aColor; attribute vec2 aMeta;
       uniform float uAge, uTime, uPx, uHole;
       uniform vec2 uRot, uHolePos;
+      uniform vec3 uInk; // darkest tone, lightest tone, page tone
       varying vec4 vColor;
       void main() {
         float k = clamp((uAge - aMeta.x) / ${FLY.toFixed(2)}, 0.0, 1.0);
@@ -779,8 +780,9 @@
         float l = length(d);
         xy += d / max(l, 1e-4) * uHole * 0.11 * pow(max(0.0, 1.0 - l / 0.24), 2.0);
         gl_Position = vec4(xy.x, -xy.y, 0.0, 1.0);
-        gl_PointSize = uPx * s;
-        vColor = vec4(aColor.rgb * clamp(0.85 + q.z * 0.5, 0.55, 1.15), aColor.a);
+        float v = mix(uInk.x, uInk.y, clamp(aColor.r * (0.78 + q.z * 0.4), 0.0, 1.0)); // grayscale photo, nearer is lighter
+        gl_PointSize = uPx * s * (0.5 + 0.9 * abs(v - uInk.z)); // halftone: points that stand out from the page draw bigger
+        vColor = vec4(vec3(v), aColor.a * (0.3 + 0.7 * k)); // faint in flight, so the face sharpens as it lands
       }`;
     const FS = `
       precision mediump float;
@@ -789,7 +791,7 @@
 
     // depth map: Depth Anything V2 Small run offline on the photo (255 = nearest); regenerate it if the photo changes
     const depth = new Image();
-    depth.src = 'assets/face/shakkeer-depth.png';
+    depth.src = 'assets/face/portrait-depth.png';
     Promise.all([img.decode(), depth.decode()]).then(() => {
       let data;
       try { data = build(); } catch (e) {
@@ -814,7 +816,7 @@
         gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 12 * 4, offset * 4);
       });
       const U = {};
-      ['uAge', 'uTime', 'uPx', 'uHole', 'uRot', 'uHolePos'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+      ['uAge', 'uTime', 'uPx', 'uHole', 'uRot', 'uHolePos', 'uInk'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.clearColor(0, 0, 0, 0);
@@ -856,6 +858,8 @@
         gl.uniform1f(U.uHole, hole);
         gl.uniform2f(U.uRot, rotX, rotY);
         gl.uniform2f(U.uHolePos, hX, hY);
+        if (root.getAttribute('data-theme') === 'dark') gl.uniform3f(U.uInk, 0.16, 1, 0.07); // lift the hair and beard off the dark page
+        else gl.uniform3f(U.uInk, 0, 0.9, 0.96);
         gl.drawArrays(gl.POINTS, 0, count);
       };
 
@@ -871,6 +875,7 @@
         canvas.height = Math.round(canvas.clientHeight * dpr);
         if (reduceMotion) draw(performance.now());
       }).observe(canvas);
+      if (reduceMotion) new MutationObserver(() => draw(performance.now())).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
       if (reduceMotion) return; // static, fully formed portrait
 
