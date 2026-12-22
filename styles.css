@@ -636,20 +636,21 @@ strong { font-weight: 600; color: var(--ink); }
   .split-side { position: sticky; top: calc(var(--nav-h) + 28px); }
 }
 
-.plate-emblem {
-  margin: 0 0 24px;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-}
+.plate-emblem { margin: 0 0 24px; }
 .avatar-stage { aspect-ratio: 1; }
 .avatar-stage > * { display: block; width: 100%; height: 100%; }
 .avatar-stage > [hidden] { display: none; }
 .avatar-canvas { touch-action: pan-y; }
+/* fallback photo (no WebGL / file://) dissolves the same way the particles do */
+.avatar-img {
+  -webkit-mask-image: radial-gradient(ellipse 46% 52% at 52% 42%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 46% 52% at 52% 42%, #000 62%, transparent 100%);
+}
 .plate-cap {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
+  padding: 10px 0;
   border-top: 1px solid var(--rule);
   font-family: var(--mono);
   font-size: 10.5px;

@@ -691,30 +691,58 @@
     showYearDetail(END_YEAR);
   })();
 
-  /* ---------- Particle portrait (About): forms on scroll-in, turns toward and scatters from the pointer ---------- */
+  /* ---------- Particle portrait (About): WebGL point cloud that forms on scroll-in, turns toward the pointer, and parts around the cursor ---------- */
   (() => {
     const img = $('.avatar-img');
     const canvas = $('.avatar-canvas');
     if (!img || !canvas) return;
 
-    const S = matchMedia('(pointer: coarse)').matches ? 112 : 150; // sampling grid: ~7k particles on touch phones, ~12k with a mouse
-    const F = 4;       // camera distance for the perspective divide
-    const FLY = 1.3;   // seconds each particle takes to fly home
+    const G = matchMedia('(pointer: coarse)').matches ? 240 : 300; // candidate grid: ~22k points on touch phones, ~33k with a mouse
+    const M = 512;   // resolution the photo is sampled at
+    const FLY = 1.4; // seconds each particle takes to fly home
 
+    const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+    // box blur of an n×n channel (rows, then columns); run twice it gives a soft falloff
+    const blur = (src, n, r) => {
+      const tmp = new Float32Array(n * n), out = new Float32Array(n * n);
+      const pass = (from, to, stride, step) => {
+        for (let line = 0; line < n; line++) {
+          const base = line * stride;
+          let acc = 0;
+          for (let i = -r; i <= r; i++) acc += from[base + Math.min(Math.max(i, 0), n - 1) * step];
+          for (let i = 0; i < n; i++) {
+            to[base + i * step] = acc / (2 * r + 1);
+            acc += from[base + Math.min(i + r + 1, n - 1) * step] - from[base + Math.max(i - r, 0) * step];
+          }
+        }
+      };
+      pass(src, tmp, n, 1);
+      pass(tmp, out, 1, n);
+      return out;
+    };
+
+    // per point: home xyz, start xyz, rgba, delay, phase
     const build = () => {
       const off = document.createElement('canvas');
-      off.width = off.height = S;
+      off.width = off.height = M;
       const octx = off.getContext('2d');
-      octx.drawImage(img, 0, 0, S, S);
-      const px = octx.getImageData(0, 0, S, S).data; // throws under file:// (tainted canvas)
-      const pts = [];
-      for (let j = 0; j < S; j++) {
-        for (let i = 0; i < S; i++) {
-          const k = (j * S + i) * 4;
-          if (px[k + 3] < 150) continue;
-          const r = px[k], g = px[k + 1], b = px[k + 2];
-          const x = ((i + 0.5) / S) * 2 - 1;
-          const y = ((j + 0.5) / S) * 2 - 1;
+      octx.drawImage(img, 0, 0, M, M);
+      const px = octx.getImageData(0, 0, M, M).data; // throws under file:// (tainted canvas)
+      const alpha = new Float32Array(M * M);
+      for (let i = 0; i < alpha.length; i++) alpha[i] = px[i * 4 + 3] / 255;
+      const soft = blur(blur(alpha, M, 9), M, 9);
+      const out = [];
+      for (let j = 0; j < G; j++) {
+        for (let i = 0; i < G; i++) {
+          const x = ((i + Math.random()) / G) * 2 - 1;
+          const y = ((j + Math.random()) / G) * 2 - 1;
+          const k = Math.min(M - 1, ((y + 1) / 2) * M | 0) * M + Math.min(M - 1, ((x + 1) / 2) * M | 0);
+          if (px[k * 4 + 3] < 40) continue;
+          // blend instead of crop: soften the cut-out edge and dissolve the shoulders and bottom
+          const e = Math.hypot((x - 0.04) / 0.9, (y + 0.1) / 1.1);
+          const fade = smooth(0.3, 0.85, soft[k]) * (1 - smooth(0.62, 1.05, e)) * (1 - smooth(0.35, 0.98, y));
+          if (Math.random() > fade) continue; // particles thin out where it fades
+          const r = px[k * 4], g = px[k * 4 + 1], b = px[k * 4 + 2];
           // shortcut: depth is a head ellipsoid + nose bump + shoulder cylinder tuned to this photo; retune if the image changes
           const hx = (x - 0.04) / 0.43, hy = (y + 0.22) / 0.64;
           const nx = (x - 0.035) / 0.08, ny = (y + 0.12) / 0.14;
@@ -723,82 +751,112 @@
           const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
           const z = Math.max(head, body) + (lum - 0.5) * 0.08 + (Math.random() - 0.5) * 0.03;
           const a = Math.random() * Math.PI * 2, rad = 0.3 + Math.random() * 1.3;
-          pts.push({
-            x, y, z, r, g, b, ox: 0, oy: 0,
-            sx: Math.cos(a) * rad, sy: Math.sin(a) * rad, sz: -2.5 + Math.random() * 3.3, // start in a loose cloud
-            d: Math.random() * 0.6 + (y + 1) * 0.12, // stagger, roughly top to bottom
-            ph: Math.random() * 6.28,
-          });
+          out.push(
+            x, y, z,
+            Math.cos(a) * rad, Math.sin(a) * rad, -2.5 + Math.random() * 3.3, // start in a loose cloud
+            r / 255, g / 255, b / 255, 0.35 + 0.65 * fade,
+            Math.random() * 0.6 + (y + 1) * 0.12, // stagger, roughly top to bottom
+            Math.random() * 6.28,
+          );
         }
       }
-      return pts.sort((p, q) => p.z - q.z); // far first, so nearer particles paint over them
+      return new Float32Array(out);
     };
 
+    const VS = `
+      attribute vec3 aHome; attribute vec3 aFrom; attribute vec4 aColor; attribute vec2 aMeta;
+      uniform float uAge, uTime, uPx, uHole;
+      uniform vec2 uRot, uHolePos;
+      varying vec4 vColor;
+      void main() {
+        float k = clamp((uAge - aMeta.x) / ${FLY.toFixed(2)}, 0.0, 1.0);
+        k = 1.0 - pow(1.0 - k, 3.0);
+        vec3 p = mix(aFrom, aHome, k);
+        p.z += sin(uTime * 1.5 + aMeta.y) * 0.006;
+        float cy = cos(uRot.y), sy = sin(uRot.y), cx = cos(uRot.x), sx = sin(uRot.x);
+        vec3 q = vec3(p.x * cy + p.z * sy, p.y, p.z * cy - p.x * sy);
+        q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx);
+        float s = 4.0 / max(4.0 - q.z, 0.6); // perspective, camera at z = 4
+        vec2 xy = q.xy * s * 0.96;
+        vec2 d = xy - uHolePos;
+        float l = length(d);
+        xy += d / max(l, 1e-4) * uHole * 0.11 * pow(max(0.0, 1.0 - l / 0.24), 2.0);
+        gl_Position = vec4(xy.x, -xy.y, 0.0, 1.0);
+        gl_PointSize = uPx * s;
+        vColor = vec4(aColor.rgb * clamp(0.85 + q.z * 0.5, 0.55, 1.15), aColor.a);
+      }`;
+    const FS = `
+      precision mediump float;
+      varying vec4 vColor;
+      void main() { gl_FragColor = vec4(vColor.rgb * vColor.a, vColor.a); }`;
+
     img.decode().then(() => {
-      let pts;
-      try { pts = build(); } catch (e) {
+      let data;
+      try { data = build(); } catch (e) {
         console.warn('Particle portrait needs the page served over http(s); showing the photo instead.', e);
         return;
       }
-      if (pts.length < 500) return;
+      const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+      if (!gl || data.length < 12 * 500) return; // no WebGL: the blended photo stays
+
+      const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS));
+      gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn('Particle portrait shader failed:', gl.getProgramInfoLog(prog)); return; }
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      [['aHome', 3, 0], ['aFrom', 3, 3], ['aColor', 4, 6], ['aMeta', 2, 10]].forEach(([name, size, offset]) => {
+        const loc = gl.getAttribLocation(prog, name);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 12 * 4, offset * 4);
+      });
+      const U = {};
+      ['uAge', 'uTime', 'uPx', 'uHole', 'uRot', 'uHolePos'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clearColor(0, 0, 0, 0);
+      const count = data.length / 12;
+
+      let dpr = 1, rotX = 0, rotY = 0, last = 0, startedAt = 0, visible = false;
+      let aimX = 0, aimY = 0, lastMove = -10, pIn = false, pX = 0, pY = 0;
+      let hole = 0, holeV = 0, hX = 0, hY = 0;
+
       img.hidden = true;
       canvas.hidden = false;
-
-      const ctx = canvas.getContext('2d');
-      let W = 0, H = 0, dpr = 1, frame = null, buf = null;
-      let rotX = 0, rotY = 0, last = 0, startedAt = 0, visible = false;
-      let aimX = 0, aimY = 0, lastMove = -10, pIn = false, pX = 0, pY = 0;
+      // shortcut: on a lost GL context (rare, mostly mobile) fall back to the photo instead of rebuilding
+      canvas.addEventListener('webglcontextlost', () => { visible = false; canvas.hidden = true; img.hidden = false; });
 
       const draw = (now) => {
-        if (!buf) return;
-        const dt = Math.min((now - last) / 1000, 0.05);
+        const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
         last = now;
-        const t = now / 1000;
-        const age = reduceMotion ? Infinity : (now - startedAt) / 1000;
+        const t = (now / 1000) % 1000;
 
         let ty = 0, tx = 0;
         if (!reduceMotion) {
-          if (t - lastMove < 3) { ty = aimX * 0.55; tx = -aimY * 0.3; }
+          if (now / 1000 - lastMove < 3) { ty = aimX * 0.55; tx = -aimY * 0.3; }
           else { ty = Math.sin(t * 0.6) * 0.22; tx = Math.sin(t * 0.37) * 0.06; }
         }
         const turn = 1 - Math.exp(-dt * 4);
         rotY += (ty - rotY) * turn;
         rotX += (tx - rotX) * turn;
-        const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
-        const half = (W / 2) * 0.96, R = W * 0.15, push = W * 0.07, spring = 1 - Math.exp(-dt * 10);
 
-        buf.fill(0);
-        for (const p of pts) {
-          let k = Math.min(Math.max((age - p.d) / FLY, 0), 1);
-          k = 1 - (1 - k) ** 3;
-          const x = p.sx + (p.x - p.sx) * k;
-          const y = p.sy + (p.y - p.sy) * k;
-          const z = p.sz + (p.z - p.sz) * k + (reduceMotion ? 0 : Math.sin(t * 1.5 + p.ph) * 0.008);
-          const x1 = x * cy + z * sy, z1 = z * cy - x * sy;
-          const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
-          if (F - z2 < 0.6) continue;
-          const s = F / (F - z2);
-          let X = W / 2 + x1 * s * half, Y = H / 2 + y2 * s * half;
+        // the hole is an underdamped spring, so it heals with a wobble when the cursor leaves
+        holeV += ((pIn ? 1 : 0) - hole) * 140 * dt - holeV * 9 * dt;
+        hole += holeV * dt;
+        if (pIn) { const follow = 1 - Math.exp(-dt * 14); hX += (pX - hX) * follow; hY += (pY - hY) * follow; }
 
-          let fx = 0, fy = 0;
-          if (pIn) {
-            const dx = X - pX, dy = Y - pY, dd = Math.hypot(dx, dy);
-            if (dd < R && dd > 0.01) { const f = ((1 - dd / R) ** 2 * push) / dd; fx = dx * f; fy = dy * f; }
-          }
-          p.ox += (fx - p.ox) * spring;
-          p.oy += (fy - p.oy) * spring;
-          X += p.ox;
-          Y += p.oy;
-
-          const shade = Math.min(Math.max(0.85 + z2 * 0.5, 0.55), 1.15);
-          // ImageData as Uint32 is little-endian ABGR on every browser that ships today
-          const col = (255 << 24) | (Math.min(255, p.b * shade) << 16) | (Math.min(255, p.g * shade) << 8) | Math.min(255, p.r * shade);
-          const sz = Math.max(1, Math.round(1.7 * dpr * s));
-          const x0 = Math.round(X - sz / 2), y0 = Math.round(Y - sz / 2);
-          const xa = Math.max(0, x0), xb = Math.min(W, x0 + sz), yb = Math.min(H, y0 + sz);
-          for (let yy = Math.max(0, y0); yy < yb; yy++) buf.fill(col, yy * W + xa, yy * W + Math.max(xa, xb));
-        }
-        ctx.putImageData(frame, 0, 0);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform1f(U.uAge, reduceMotion ? 1e3 : (now - startedAt) / 1000);
+        gl.uniform1f(U.uTime, reduceMotion ? 0 : t);
+        gl.uniform1f(U.uPx, 1.1 * dpr);
+        gl.uniform1f(U.uHole, hole);
+        gl.uniform2f(U.uRot, rotX, rotY);
+        gl.uniform2f(U.uHolePos, hX, hY);
+        gl.drawArrays(gl.POINTS, 0, count);
       };
 
       const loop = (now) => {
@@ -809,10 +867,8 @@
 
       new ResizeObserver(() => {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = canvas.width = Math.round(canvas.clientWidth * dpr);
-        H = canvas.height = Math.round(canvas.clientHeight * dpr);
-        frame = W && H ? ctx.createImageData(W, H) : null;
-        buf = frame && new Uint32Array(frame.data.buffer);
+        canvas.width = Math.round(canvas.clientWidth * dpr);
+        canvas.height = Math.round(canvas.clientHeight * dpr);
         if (reduceMotion) draw(performance.now());
       }).observe(canvas);
 
@@ -826,7 +882,7 @@
           requestAnimationFrame(loop);
         } else if (!e.isIntersecting && visible) {
           visible = false; // fully out of view: clear, so it forms again on the way back
-          ctx.clearRect(0, 0, W, H);
+          gl.clear(gl.COLOR_BUFFER_BIT);
         }
       }, { threshold: [0, 0.25] }).observe(canvas);
 
@@ -835,13 +891,13 @@
         aimX = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (window.innerWidth / 2)));
         aimY = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / (window.innerHeight / 2)));
         lastMove = performance.now() / 1000;
-        pX = (e.clientX - r.left) * dpr;
-        pY = (e.clientY - r.top) * dpr;
-        pIn = pX >= 0 && pY >= 0 && pX < W && pY < H;
+        pX = ((e.clientX - r.left) / r.width) * 2 - 1;
+        pY = ((e.clientY - r.top) / r.height) * 2 - 1;
+        pIn = Math.abs(pX) <= 1 && Math.abs(pY) <= 1;
       }, { passive: true });
       const release = (e) => { if (e.pointerType !== 'mouse') pIn = false; };
       window.addEventListener('pointerup', release);
       window.addEventListener('pointercancel', release);
-    }).catch(() => {});
+    }, () => {}); // photo failed to load: nothing to animate
   })();
 })();
