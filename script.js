@@ -691,21 +691,19 @@
     showYearDetail(END_YEAR);
   })();
 
-  /* ---------- Particle portrait (About): WebGL point cloud that forms on scroll-in, turns toward the pointer, and parts around the cursor ---------- */
+  /* ---------- Particle portrait (About): stippled WebGL drawing that forms on scroll-in, tilts toward the pointer, and parts around the cursor ---------- */
   (() => {
     const img = $('.avatar-img');
     const canvas = $('.avatar-canvas');
     if (!img || !canvas) return;
 
-    const G = matchMedia('(pointer: coarse)').matches ? 240 : 300; // candidate grid: ~22k points on touch phones, ~33k with a mouse
-    const M = 512;   // resolution the photo is sampled at
-    const FLY = 1.4; // seconds each particle takes to fly home
-    // depth scale and turning axis, measured from side profiles: nose tip to ear is ~0.95x eye-to-beard height,
-    // and the head turns on the neck, just behind the ears. Re-measure if the photo changes.
-    const DEPTH = 0.85, PIVOT = 0.1;
+    const M = 500;   // stipple grid, and the size the photo is sampled at: ~50k dots on the light page, ~35k on the dark one
+    const FLY = 1.3; // seconds each particle takes to fly home
+    const DEPTH = 0.7;
+    const CROP = { x: 0.07, y: 0.01, size: 0.86 }; // part of the photo shown; .avatar-img in styles.css matches it
 
     const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
-    // box blur of an n×n channel (rows, then columns); run twice it gives a soft falloff
+    // box blur of an n×n channel (rows, then columns); run twice it is close to a gaussian
     const blur = (src, n, r) => {
       const tmp = new Float32Array(n * n), out = new Float32Array(n * n);
       const pass = (from, to, stride, step) => {
@@ -724,85 +722,99 @@
       return out;
     };
 
-    // per point: home xyz, start xyz, rgba, delay, phase
-    const build = () => {
+    // photo -> per-pixel tone (local contrast up, shadows lifted), cut-out fade and depth
+    const sample = () => {
       const off = document.createElement('canvas');
       off.width = off.height = M;
       const octx = off.getContext('2d', { willReadFrequently: true });
-      octx.drawImage(depth, 0, 0, M, M);
-      const dep = octx.getImageData(0, 0, M, M).data; // throws under file:// (tainted canvas)
-      octx.clearRect(0, 0, M, M);
-      octx.drawImage(img, 0, 0, M, M);
-      const px = octx.getImageData(0, 0, M, M).data;
-      const alpha = new Float32Array(M * M);
-      for (let i = 0; i < alpha.length; i++) alpha[i] = px[i * 4 + 3] / 255;
-      const soft = blur(blur(alpha, M, 9), M, 9);
-      const out = [];
-      for (let j = 0; j < G; j++) {
-        for (let i = 0; i < G; i++) {
-          const x = ((i + Math.random()) / G) * 2 - 1;
-          const y = ((j + Math.random()) / G) * 2 - 1;
-          const k = Math.min(M - 1, ((y + 1) / 2) * M | 0) * M + Math.min(M - 1, ((x + 1) / 2) * M | 0);
-          if (px[k * 4 + 3] < 40) continue;
-          // blend instead of crop: soften the cut-out edge and dissolve the shoulders and bottom
-          const e = Math.hypot((x - 0.04) / 0.9, (y + 0.1) / 1.1);
-          const fade = smooth(0.3, 0.85, soft[k]) * (1 - smooth(0.62, 1.05, e)) * (1 - smooth(0.35, 0.98, y));
-          if (Math.random() > fade) continue; // particles thin out where it fades
-          const r = px[k * 4], g = px[k * 4 + 1], b = px[k * 4 + 2];
-          const z = (dep[k * 4] / 255) * DEPTH + (Math.random() - 0.5) * 0.01; // real face shape from the depth map
-          const a = Math.random() * Math.PI * 2, rad = 0.3 + Math.random() * 1.3;
-          out.push(
-            x, y, z,
-            Math.cos(a) * rad, Math.sin(a) * rad, -2.5 + Math.random() * 3.3, // start in a loose cloud
-            r / 255, g / 255, b / 255, 0.35 + 0.65 * fade,
-            Math.random() * 0.6 + (y + 1) * 0.12, // stagger, roughly top to bottom
-            Math.random() * 6.28,
-          );
+      const read = (im) => {
+        const w = im.naturalWidth, h = im.naturalHeight;
+        octx.clearRect(0, 0, M, M);
+        octx.drawImage(im, CROP.x * w, CROP.y * h, CROP.size * w, CROP.size * h, 0, 0, M, M);
+        return octx.getImageData(0, 0, M, M).data; // throws under file:// (tainted canvas)
+      };
+      const px = read(img), dep = read(depth);
+      const lum = new Float32Array(M * M);
+      for (let i = 0; i < lum.length; i++) lum[i] = px[i * 4] / 255;
+      const soft = blur(blur(lum, M, 6), M, 6);
+      const tone = new Float32Array(M * M), fade = new Float32Array(M * M), z = new Float32Array(M * M);
+      for (let i = 0; i < lum.length; i++) {
+        const x = ((i % M) / M) * 2 - 1, y = (Math.floor(i / M) / M) * 2 - 1;
+        tone[i] = Math.min(1, Math.max(0, lum[i] + (lum[i] - soft[i]) * 0.7) ** 0.72 * 1.12);
+        // blend instead of crop: dissolve the shoulders and bottom
+        fade[i] = smooth(0.5, 1, px[i * 4 + 3] / 255) * (1 - smooth(0.66, 1.02, Math.abs(x))) * (1 - smooth(0.5, 0.98, y + 0.25 * x * x));
+        z[i] = (dep[i * 4] / 255 - 0.5) * DEPTH;
+      }
+      return { tone, fade, z };
+    };
+
+    // Floyd-Steinberg error diffusion: evenly spaced dots, packed by shade (dark areas on the light page, light areas on the dark one)
+    // per point: home xyz, start xy, delay
+    const build = ({ tone, fade, z }, dark) => {
+      const W = M + 2, err = new Float32Array(W * W), out = [];
+      const jitter = () => (Math.random() - 0.5) * 0.5;
+      for (let j = 0; j < M; j++) {
+        const dir = j % 2 ? -1 : 1; // alternate direction per row, so no diagonal streaks
+        for (let n = 0; n < M; n++) {
+          const i = dir > 0 ? n : M - 1 - n;
+          const k = j * M + i, o = j * W + i + 1;
+          const cover = fade[k] * (dark ? tone[k] ** 1.5 : (1 - tone[k]) ** 1.15);
+          const v = cover + err[o];
+          const on = cover > 0.004 && v > 0.5 + (Math.random() - 0.5) * 0.3;
+          const e = v - (on ? 1 : 0);
+          err[o + dir] += (e * 7) / 16;
+          err[o + W - dir] += (e * 3) / 16;
+          err[o + W] += (e * 5) / 16;
+          err[o + W + dir] += e / 16;
+          if (!on) continue;
+          const x = ((i + 0.5 + jitter()) / M) * 2 - 1, y = ((j + 0.5 + jitter()) / M) * 2 - 1;
+          const a = Math.random() * Math.PI * 2, rad = 0.4 + Math.random() * 1.1;
+          out.push(x, y, z[k], Math.cos(a) * rad, Math.sin(a) * rad, Math.random() * 0.5 + (y + 1) * 0.12); // stagger, roughly top to bottom
         }
       }
       return new Float32Array(out);
     };
 
     const VS = `
-      attribute vec3 aHome; attribute vec3 aFrom; attribute vec4 aColor; attribute vec2 aMeta;
-      uniform float uAge, uTime, uPx, uHole;
+      attribute vec3 aHome; attribute vec2 aFrom; attribute float aDelay;
+      uniform float uAge, uPx, uHole;
       uniform vec2 uRot, uHolePos;
-      uniform vec3 uInk; // darkest tone, lightest tone, page tone
-      varying vec4 vColor;
+      varying float vAlpha, vSize;
       void main() {
-        float k = clamp((uAge - aMeta.x) / ${FLY.toFixed(2)}, 0.0, 1.0);
+        float k = clamp((uAge - aDelay) / ${FLY.toFixed(2)}, 0.0, 1.0);
         k = 1.0 - pow(1.0 - k, 3.0);
-        vec3 p = mix(aFrom, aHome, k);
-        p.z += sin(uTime * 1.5 + aMeta.y) * 0.006 - ${PIVOT.toFixed(3)}; // turn on the neck, not the back plane
-        float cy = cos(uRot.y), sy = sin(uRot.y), cx = cos(uRot.x), sx = sin(uRot.x);
-        vec3 q = vec3(p.x * cy + p.z * sy, p.y, p.z * cy - p.x * sy);
-        q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx + ${PIVOT.toFixed(3)});
-        float s = 4.0 / max(4.0 - q.z, 0.6); // perspective, camera at z = 4
-        vec2 xy = q.xy * s * 0.96;
+        // no perspective: at rest every dot sits exactly where it is in the photo, so the proportions stay true
+        vec2 q = vec2(aHome.x * cos(uRot.y) + aHome.z * sin(uRot.y), aHome.y * cos(uRot.x) - aHome.z * sin(uRot.x));
+        vec2 xy = mix(aFrom, q, k);
         vec2 d = xy - uHolePos;
         float l = length(d);
-        xy += d / max(l, 1e-4) * uHole * 0.11 * pow(max(0.0, 1.0 - l / 0.24), 2.0);
+        xy += d / max(l, 1e-4) * uHole * 0.13 * pow(max(0.0, 1.0 - l / 0.28), 2.0);
         gl_Position = vec4(xy.x, -xy.y, 0.0, 1.0);
-        float v = mix(uInk.x, uInk.y, clamp(aColor.r * (0.78 + q.z * 0.26), 0.0, 1.0)); // grayscale photo, nearer is lighter
-        gl_PointSize = uPx * s * (0.5 + 0.9 * abs(v - uInk.z)); // halftone: points that stand out from the page draw bigger
-        vColor = vec4(vec3(v), aColor.a * (0.3 + 0.7 * k)); // faint in flight, so the face sharpens as it lands
+        vSize = uPx + 1.0; // 1px margin for the soft edge
+        gl_PointSize = vSize;
+        vAlpha = 0.25 + 0.75 * k; // faint in flight, so the face sharpens as it lands
       }`;
     const FS = `
       precision mediump float;
-      varying vec4 vColor;
-      void main() { gl_FragColor = vec4(vColor.rgb * vColor.a, vColor.a); }`;
+      varying float vAlpha, vSize;
+      uniform float uInk;
+      void main() {
+        float a = clamp(vSize * 0.5 - length(gl_PointCoord - 0.5) * vSize, 0.0, 1.0) * vAlpha;
+        gl_FragColor = vec4(vec3(uInk) * a, a);
+      }`;
 
     // depth map: Depth Anything V2 Small run offline on the photo (255 = nearest); regenerate it if the photo changes
     const depth = new Image();
     depth.src = 'assets/face/portrait-depth.png';
     Promise.all([img.decode(), depth.decode()]).then(() => {
-      let data;
-      try { data = build(); } catch (e) {
+      const isDark = () => root.getAttribute('data-theme') === 'dark';
+      let photo;
+      try { photo = sample(); } catch (e) {
         console.warn('Particle portrait needs the page served over http(s); showing the photo instead.', e);
         return;
       }
       const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
-      if (!gl || data.length < 12 * 500) return; // no WebGL: the blended photo stays
+      if (!gl) return; // no WebGL: the blended photo stays
 
       const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
       const prog = gl.createProgram();
@@ -812,20 +824,25 @@
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn('Particle portrait shader failed:', gl.getProgramInfoLog(prog)); return; }
       gl.useProgram(prog);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-      [['aHome', 3, 0], ['aFrom', 3, 3], ['aColor', 4, 6], ['aMeta', 2, 10]].forEach(([name, size, offset]) => {
+      let count = 0;
+      const load = () => {
+        const data = build(photo, isDark());
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        count = data.length / 6;
+      };
+      load();
+      [['aHome', 3, 0], ['aFrom', 2, 3], ['aDelay', 1, 5]].forEach(([name, size, offset]) => {
         const loc = gl.getAttribLocation(prog, name);
         gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 12 * 4, offset * 4);
+        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 6 * 4, offset * 4);
       });
       const U = {};
-      ['uAge', 'uTime', 'uPx', 'uHole', 'uRot', 'uHolePos', 'uInk'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+      ['uAge', 'uPx', 'uHole', 'uRot', 'uHolePos', 'uInk'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.clearColor(0, 0, 0, 0);
-      const count = data.length / 12;
 
-      let dpr = 1, rotX = 0, rotY = 0, last = 0, startedAt = 0, visible = false;
+      let rotX = 0, rotY = 0, last = 0, startedAt = 0, visible = false;
       let aimX = 0, aimY = 0, lastMove = -10, pIn = false, pX = 0, pY = 0;
       let hole = 0, holeV = 0, hX = 0, hY = 0;
 
@@ -837,13 +854,9 @@
       const draw = (now) => {
         const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
         last = now;
-        const t = (now / 1000) % 1000;
 
         let ty = 0, tx = 0;
-        if (!reduceMotion) {
-          if (now / 1000 - lastMove < 3) { ty = aimX * 0.42; tx = -aimY * 0.25; } // past ~24 deg the unseen side of the head shows
-          else { ty = Math.sin(t * 0.6) * 0.22; tx = Math.sin(t * 0.37) * 0.06; }
-        }
+        if (!reduceMotion && now / 1000 - lastMove < 3) { ty = aimX * 0.11; tx = -aimY * 0.07; } // a slight tilt, then back to facing front
         const turn = 1 - Math.exp(-dt * 4);
         rotY += (ty - rotY) * turn;
         rotX += (tx - rotX) * turn;
@@ -856,13 +869,11 @@
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform1f(U.uAge, reduceMotion ? 1e3 : (now - startedAt) / 1000);
-        gl.uniform1f(U.uTime, reduceMotion ? 0 : t);
-        gl.uniform1f(U.uPx, 1.1 * dpr);
+        gl.uniform1f(U.uPx, (canvas.width / M) * 1.2); // dots scale with the portrait
         gl.uniform1f(U.uHole, hole);
         gl.uniform2f(U.uRot, rotX, rotY);
         gl.uniform2f(U.uHolePos, hX, hY);
-        if (root.getAttribute('data-theme') === 'dark') gl.uniform3f(U.uInk, 0.16, 1, 0.07); // lift the hair and beard off the dark page
-        else gl.uniform3f(U.uInk, 0, 0.9, 0.96);
+        gl.uniform1f(U.uInk, isDark() ? 0.95 : 0.07);
         gl.drawArrays(gl.POINTS, 0, count);
       };
 
@@ -873,12 +884,12 @@
       };
 
       new ResizeObserver(() => {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3); // at least 2x: the dots are finer than a 1x pixel
         canvas.width = Math.round(canvas.clientWidth * dpr);
         canvas.height = Math.round(canvas.clientHeight * dpr);
         if (reduceMotion) draw(performance.now());
       }).observe(canvas);
-      if (reduceMotion) new MutationObserver(() => draw(performance.now())).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      new MutationObserver(() => { load(); if (reduceMotion) draw(performance.now()); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
       if (reduceMotion) return; // static, fully formed portrait
 
